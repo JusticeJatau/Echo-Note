@@ -3,32 +3,36 @@
 import { createLovableAuth } from "@lovable.dev/cloud-auth-js";
 
 import { supabase } from "../supabase/client";
-const lovableAuth = createLovableAuth();
+let _lovableAuth;
+function getLovableAuth() {
+  if (!_lovableAuth) _lovableAuth = createLovableAuth();
+  return _lovableAuth;
+}
 
 export const lovable = {
   auth: {
     signInWithOAuth: async (provider, opts) => {
-      const result = await lovableAuth.signInWithOAuth(provider, {
-        ...opts,
-        extraParams: {
-          ...opts?.extraParams,
-        },
-      });
-
-      if (result.redirected) {
-        return result;
-      }
-
-      if (result.error) {
-        return result;
-      }
-
       try {
+        const result = await getLovableAuth().signInWithOAuth(provider, {
+          ...opts,
+          extraParams: {
+            ...opts?.extraParams,
+          },
+        });
+
+        if (result.redirected) {
+          return result;
+        }
+
+        if (result.error) {
+          return result;
+        }
+
         await supabase.auth.setSession(result.tokens);
+        return result;
       } catch (e) {
         return { error: e instanceof Error ? e : new Error(String(e)) };
       }
-      return result;
     },
   },
 };

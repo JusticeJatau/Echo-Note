@@ -83,7 +83,7 @@ export async function applySuccessfulTransaction(data) {
   let subscriptionCode = subscriptionCodeOf(data);
   const customerCode = customerCodeOf(data);
 
-  let { data: payment } = await supabaseAdmin.from("payment_transactions").select("*").eq("reference", reference).maybeSingle();
+  const { data: payment } = await supabaseAdmin.from("payment_transactions").select("*").eq("reference", reference).maybeSingle();
   let subscription = null;
   if (!payment && (subscriptionCode || customerCode)) {
     let query = supabaseAdmin.from("subscriptions").select("*");

@@ -30,21 +30,82 @@ function createSupabaseFetch(supabaseKey) {
   };
 }
 
+function createMockQuery() {
+  const result = {
+    data: null,
+    count: 0,
+    error: {
+      message: "Cloud sync is not configured in this environment.",
+      code: "42P01",
+    },
+  };
+  const builder = {
+    select: () => builder,
+    insert: () => builder,
+    upsert: () => builder,
+    update: () => builder,
+    delete: () => builder,
+    eq: () => builder,
+    neq: () => builder,
+    gt: () => builder,
+    lt: () => builder,
+    gte: () => builder,
+    lte: () => builder,
+    in: () => builder,
+    is: () => builder,
+    order: () => builder,
+    limit: () => builder,
+    range: () => builder,
+    single: () => builder,
+    maybeSingle: () => builder,
+    then: (onFulfilled, onRejected) => Promise.resolve(result).then(onFulfilled, onRejected),
+  };
+  return builder;
+}
+
+function createMockSupabaseClient() {
+  const unavailableAuthError = {
+    message:
+      "Cloud authentication is not configured in this environment. Continue without an account to use EchoNotes offline.",
+  };
+  return {
+    auth: {
+      getSession: async () => ({ data: { session: null }, error: null }),
+      getUser: async () => ({ data: { user: null }, error: null }),
+      onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
+      signInWithPassword: async () => ({
+        data: { user: null, session: null },
+        error: unavailableAuthError,
+      }),
+      signUp: async () => ({
+        data: { user: null, session: null },
+        error: unavailableAuthError,
+      }),
+      signOut: async () => ({ error: null }),
+      resetPasswordForEmail: async () => ({ data: null, error: unavailableAuthError }),
+      updateUser: async () => ({ data: null, error: unavailableAuthError }),
+      setSession: async () => ({ data: { session: null }, error: unavailableAuthError }),
+      getClaims: async () => ({ data: null, error: unavailableAuthError }),
+    },
+    from: () => createMockQuery(),
+    rpc: async () => ({
+      data: null,
+      error: { message: "Cloud sync is not configured in this environment.", code: "42883" },
+    }),
+  };
+}
+
 function createSupabaseClient() {
   // Use import.meta.env for client-side (Vite build-time replacement)
   // Fall back to process.env for SSR (server-side rendering)
-  const SUPABASE_URL = import.meta.env["VITE_SUPABASE_URL"] || process.env["SUPABASE_URL"];
+  const env = typeof process !== "undefined" ? process.env : {};
+  const SUPABASE_URL = import.meta.env["VITE_SUPABASE_URL"] || env["SUPABASE_URL"];
   const SUPABASE_PUBLISHABLE_KEY =
-    import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] || process.env["SUPABASE_PUBLISHABLE_KEY"];
+    import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] || env["SUPABASE_PUBLISHABLE_KEY"];
 
   if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
-    const missing = [
-      ...(!SUPABASE_URL ? ["SUPABASE_URL"] : []),
-      ...(!SUPABASE_PUBLISHABLE_KEY ? ["SUPABASE_PUBLISHABLE_KEY"] : []),
-    ];
-    const message = `Missing Supabase environment variable(s): ${missing.join(", ")}. Connect Supabase in Lovable Cloud.`;
-    console.error(`[Supabase] ${message}`);
-    throw new Error(message);
+    console.warn("[Supabase] Missing Supabase env vars — running in offline-first mock mode.");
+    return createMockSupabaseClient();
   }
 
   return createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {

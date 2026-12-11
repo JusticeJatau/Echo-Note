@@ -31,18 +31,48 @@ function createSupabaseFetch(supabaseKey) {
   };
 }
 
+function createMockAdminQuery() {
+  const result = {
+    data: null,
+    count: 0,
+    error: { message: "Supabase admin is not configured in this environment.", code: "42P01" },
+  };
+  const builder = {
+    select: () => builder,
+    insert: () => builder,
+    upsert: () => builder,
+    update: () => builder,
+    delete: () => builder,
+    eq: () => builder,
+    neq: () => builder,
+    order: () => builder,
+    limit: () => builder,
+    single: () => builder,
+    maybeSingle: () => builder,
+    then: (onFulfilled, onRejected) => Promise.resolve(result).then(onFulfilled, onRejected),
+  };
+  return builder;
+}
+
 function createSupabaseAdminClient() {
   const SUPABASE_URL = process.env["SUPABASE_URL"];
   const SUPABASE_SERVICE_ROLE_KEY = process.env["SUPABASE_SERVICE_ROLE_KEY"];
 
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
-    const missing = [
-      ...(!SUPABASE_URL ? ["SUPABASE_URL"] : []),
-      ...(!SUPABASE_SERVICE_ROLE_KEY ? ["SUPABASE_SERVICE_ROLE_KEY"] : []),
-    ];
-    const message = `Missing Supabase environment variable(s): ${missing.join(", ")}. Connect Supabase in Lovable Cloud.`;
-    console.error(`[Supabase] ${message}`);
-    throw new Error(message);
+    console.warn("[Supabase] Missing server env vars — using mock admin client.");
+    return {
+      auth: {
+        getUser: async () => ({
+          data: { user: null },
+          error: { message: "Supabase is not configured in this environment." },
+        }),
+      },
+      from: () => createMockAdminQuery(),
+      rpc: async () => ({
+        data: null,
+        error: { message: "Supabase is not configured in this environment.", code: "42883" },
+      }),
+    };
   }
 
   return createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
