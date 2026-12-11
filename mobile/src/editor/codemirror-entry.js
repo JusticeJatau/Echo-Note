@@ -110,19 +110,20 @@ function post(type, data = {}) {
 window.EchoNotesEditor = {
   mount(config) {
     const c = config.colors;
+    const accent = c.accentText || c.primary;
     const theme = EditorView.theme({
       "&": { height: "100%", backgroundColor: c.background, color: c.text, fontSize: `${config.fontSize}px` },
       ".cm-scroller": { overflow: "auto", backgroundColor: c.background, fontFamily: "-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif", lineHeight: "1.8" },
       ".cm-content": { padding: "8px 16px 180px", caretColor: c.primary, minHeight: "100%" },
       ".cm-line": { padding: "1px 0" }, ".cm-focused": { outline: "none" }, ".cm-cursor": { borderLeftColor: c.primary, borderLeftWidth: "2px" },
-      ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": { background: `${c.primary}55` }, ".cm-gutters": { display: "none" }, ".cm-activeLine": { background: "transparent" },
-      ".cm-md-syntax": { color: c.primary, opacity: ".8" }, ".cm-md-heading": { color: c.text, fontWeight: "750", lineHeight: "1.35" },
+      ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": { background: `${c.primary}45` }, ".cm-gutters": { display: "none" }, ".cm-activeLine": { background: "transparent" },
+      ".cm-md-syntax": { color: accent, opacity: ".85" }, ".cm-md-heading": { color: c.text, fontWeight: "750", lineHeight: "1.35" },
       ".cm-md-h1": { fontSize: "2em" }, ".cm-md-h2": { fontSize: "1.6em" }, ".cm-md-h3": { fontSize: "1.3em" }, ".cm-md-h4, .cm-md-h5, .cm-md-h6": { fontSize: "1.08em" },
       ".cm-md-strong": { fontWeight: "750" }, ".cm-md-em": { fontStyle: "italic" }, ".cm-md-strike": { textDecoration: "line-through", color: c.muted },
-      ".cm-md-code": { fontFamily: "monospace", background: c.raised, color: "#60a5fa", borderRadius: "5px", padding: "2px 5px" },
+      ".cm-md-code": { fontFamily: "monospace", background: c.raised, color: accent, borderRadius: "5px", padding: "2px 5px" },
       ".cm-md-code-block-line": { background: c.raised, paddingLeft: "14px", paddingRight: "14px" }, ".cm-md-code-fence-open": { borderRadius: "8px 8px 0 0", marginTop: "8px" }, ".cm-md-code-fence-close": { borderRadius: "0 0 8px 8px", marginBottom: "8px" },
-      ".cm-md-code-block-text": { fontFamily: "monospace", color: "#7dd3fc" }, ".cm-md-note-link": { color: c.primary, textDecoration: "underline" },
-      ".cm-md-quote": { color: c.muted, fontStyle: "italic", borderLeft: `3px solid ${c.primary}`, paddingLeft: "12px" }, ".cm-md-list-marker": { display: "inline-block", minWidth: "1.35rem", color: c.muted },
+      ".cm-md-code-block-text": { fontFamily: "monospace", color: c.text }, ".cm-md-note-link": { color: c.info || accent, textDecoration: "underline", textUnderlineOffset: "3px" },
+      ".cm-md-quote": { color: c.muted, fontStyle: "italic", borderLeft: `3px solid ${c.brown || c.primary}`, paddingLeft: "12px" }, ".cm-md-list-marker": { display: "inline-block", minWidth: "1.35rem", color: c.muted },
     });
     const view = new EditorView({
       parent: document.getElementById("editor"),

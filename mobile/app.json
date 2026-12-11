@@ -10,10 +10,10 @@
     "splash": {
       "image": "./assets/splash-icon-2.png",
       "resizeMode": "contain",
-      "backgroundColor": "#090b10"
+      "backgroundColor": "#252522"
     },
     "androidStatusBar": {
-      "backgroundColor": "#090b10",
+      "backgroundColor": "#1b1b18",
       "barStyle": "light-content"
     },
     "ios": {
@@ -23,7 +23,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon-2.png",
-        "backgroundColor": "#090b10"
+        "backgroundColor": "#252522"
       },
       "edgeToEdgeEnabled": false,
       "package": "com.echo8v.echonotes",
@@ -50,12 +50,12 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#f7f7fb",
+          "backgroundColor": "#f5f2eb",
           "image": "./assets/splash-icon-2.png",
           "imageWidth": 180,
           "resizeMode": "contain",
           "dark": {
-            "backgroundColor": "#090b10",
+            "backgroundColor": "#252522",
             "image": "./assets/splash-icon-2.png"
           }
         }

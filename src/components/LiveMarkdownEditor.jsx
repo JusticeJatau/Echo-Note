@@ -137,34 +137,34 @@ function livePreview() {
 }
 
 const editorTheme = EditorView.theme({
-  "&": { height: "100%", backgroundColor: "var(--color-background)", color: "var(--color-foreground)", fontSize: "16px" },
-  ".cm-scroller": { overflow: "auto", backgroundColor: "var(--color-background)", fontFamily: "Inter, ui-sans-serif, system-ui", lineHeight: "1.8" },
-  ".cm-content": { maxWidth: "768px", width: "100%", margin: "0 auto", padding: "10px 40px 160px", caretColor: "var(--color-primary)" },
+  "&": { height: "100%", backgroundColor: "var(--color-card)", color: "var(--color-foreground)", fontSize: "16px" },
+  ".cm-scroller": { overflow: "auto", backgroundColor: "var(--color-card)", fontFamily: "var(--font-sans)", lineHeight: "1.8" },
+  ".cm-content": { maxWidth: "768px", width: "100%", margin: "0 auto", padding: "12px 40px 160px", caretColor: "var(--color-primary)" },
   ".cm-line": { padding: "1px 0" },
   ".cm-focused": { outline: "none" },
   ".cm-cursor": { borderLeftColor: "var(--color-primary)", borderLeftWidth: "2px" },
-  ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": { background: "oklch(0.55 0.235 292 / .28)" },
+  ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": { background: "color-mix(in srgb, var(--color-primary) 26%, transparent)" },
   ".cm-gutters": { display: "none" },
   ".cm-activeLine": { background: "transparent" },
-  ".cm-md-syntax": { color: "var(--color-primary)", opacity: ".8" },
-  ".cm-md-heading": { color: "var(--color-foreground)", fontWeight: "750", lineHeight: "1.35" },
-  ".cm-md-h1": { fontSize: "2rem" },
-  ".cm-md-h2": { fontSize: "1.6rem" },
-  ".cm-md-h3": { fontSize: "1.3rem" },
+  ".cm-md-syntax": { color: "var(--color-brown)", opacity: ".85" },
+  ".cm-md-heading": { color: "var(--color-foreground)", fontWeight: "700", lineHeight: "1.35" },
+  ".cm-md-h1": { fontSize: "1.95rem" },
+  ".cm-md-h2": { fontSize: "1.55rem" },
+  ".cm-md-h3": { fontSize: "1.28rem" },
   ".cm-md-h4, .cm-md-h5, .cm-md-h6": { fontSize: "1.08rem" },
-  ".cm-md-strong": { fontWeight: "750", color: "var(--color-foreground)" },
+  ".cm-md-strong": { fontWeight: "700", color: "var(--color-foreground)" },
   ".cm-md-em": { fontStyle: "italic" },
   ".cm-md-strike": { textDecoration: "line-through", color: "var(--color-muted-foreground)" },
-  ".cm-md-code": { fontFamily: "JetBrains Mono, ui-monospace, monospace", background: "var(--color-surface-2)", color: "oklch(.76 .13 245)", borderRadius: "5px", padding: "2px 5px" },
-  ".cm-md-code-block-line": { background: "var(--color-surface-2)", paddingLeft: "16px", paddingRight: "16px" },
+  ".cm-md-code": { fontFamily: "var(--font-mono)", background: "var(--color-surface)", color: "var(--color-accent-text)", borderRadius: "5px", padding: "2px 5px", fontSize: "0.9em" },
+  ".cm-md-code-block-line": { background: "var(--color-surface)", paddingLeft: "16px", paddingRight: "16px" },
   ".cm-md-code-fence-open": { minHeight: "10px", color: "var(--color-muted-foreground)", borderRadius: "8px 8px 0 0", marginTop: "8px" },
   ".cm-md-code-fence-close": { minHeight: "10px", color: "var(--color-muted-foreground)", borderRadius: "0 0 8px 8px", marginBottom: "8px" },
-  ".cm-md-code-block-text": { fontFamily: "JetBrains Mono, ui-monospace, SFMono-Regular, Consolas, monospace", color: "oklch(.78 .12 245)" },
-  ".cm-md-note-link": { color: "var(--color-primary)", textDecoration: "underline", textDecorationColor: "color-mix(in oklch, var(--color-primary) 45%, transparent)", textUnderlineOffset: "3px" },
-  ".cm-md-quote": { color: "var(--color-muted-foreground)", fontStyle: "italic", borderLeft: "3px solid var(--color-primary)", paddingLeft: "14px" },
-  ".cm-md-list-marker": { display: "inline-block", minWidth: "1.35rem", color: "var(--color-muted-foreground)" },
-  "@media (max-width: 768px)": { ".cm-content": { padding: "8px 20px 120px" } },
-}, { dark: true });
+  ".cm-md-code-block-text": { fontFamily: "var(--font-mono)", color: "var(--color-foreground)", fontSize: "0.92em" },
+  ".cm-md-note-link": { color: "var(--color-info)", textDecoration: "underline", textDecorationColor: "color-mix(in srgb, var(--color-info) 45%, transparent)", textUnderlineOffset: "3px" },
+  ".cm-md-quote": { color: "var(--color-muted-foreground)", fontStyle: "italic", borderLeft: "2px solid var(--color-brown)", paddingLeft: "14px" },
+  ".cm-md-list-marker": { display: "inline-block", minWidth: "1.35rem", color: "var(--color-brown)" },
+  "@media (max-width: 768px)": { ".cm-content": { padding: "10px 20px 140px" } },
+});
 
 export function LiveMarkdownEditor({ value, onChange, editorRef, readOnly = false }) {
   const editorFontSize = usePreferences((state) => state.editorFontSize);
@@ -172,6 +172,7 @@ export function LiveMarkdownEditor({ value, onChange, editorRef, readOnly = fals
   const spellCheck = usePreferences((state) => state.spellCheck);
   const theme = usePreferences((state) => state.theme);
   const [selectionMenu, setSelectionMenu] = useState(null);
+
   const extensions = useMemo(() => [
     markdown(),
     ...(editorMode === "live-preview" ? [livePreview()] : []),
@@ -192,8 +193,9 @@ export function LiveMarkdownEditor({ value, onChange, editorRef, readOnly = fals
       if (!start || !end) return;
 
       const showBelow = Math.min(start.top, end.top) < 70;
+      const halfMenu = Math.min(185, window.innerWidth / 2 - 12);
       setSelectionMenu({
-        left: Math.max(205, Math.min(window.innerWidth - 205, (start.left + end.right) / 2)),
+        left: Math.max(halfMenu + 12, Math.min(window.innerWidth - halfMenu - 12, (start.left + end.right) / 2)),
         top: showBelow ? Math.max(start.bottom, end.bottom) + 10 : Math.min(start.top, end.top) - 50,
       });
     }),
@@ -241,10 +243,48 @@ export function LiveMarkdownEditor({ value, onChange, editorRef, readOnly = fals
     [List, "Bullet list", () => prefixLines("- ")],
   ];
 
-  return <div className="relative h-full min-h-0">
-    <CodeMirror className="echonotes-editor" theme={resolveTheme(theme)} value={value} height="100%" extensions={extensions} basicSetup={{ lineNumbers: false, foldGutter: false, highlightActiveLine: false, highlightActiveLineGutter: false }} onChange={onChange} onCreateEditor={(view) => { editorRef.current = view; view.contentDOM.spellcheck = spellCheck ? "true" : "false"; }} style={{ fontSize: `${editorFontSize}px` }} placeholder="Start writing your thoughts..." />
-    {selectionMenu && <div className="fixed z-[90] flex -translate-x-1/2 items-center gap-0.5 rounded-xl border border-border bg-elevated p-1.5 shadow-2xl" style={{ left: selectionMenu.left, top: selectionMenu.top }} onMouseDown={(event) => event.preventDefault()}>
-      {actions.map(([Icon, label, action], index) => <button key={label} type="button" title={label} onMouseDown={(event) => { event.preventDefault(); action(); }} className={`flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-primary/15 hover:text-primary ${index === 3 || index === 6 ? "ml-1 border-l border-border" : ""}`}><Icon className="size-4" /></button>)}
-    </div>}
-  </div>;
+  return (
+    <div className="relative h-full min-h-0">
+      <CodeMirror
+        className="echonotes-editor"
+        theme={resolveTheme(theme)}
+        value={value}
+        height="100%"
+        extensions={extensions}
+        basicSetup={{ lineNumbers: false, foldGutter: false, highlightActiveLine: false, highlightActiveLineGutter: false }}
+        onChange={onChange}
+        onCreateEditor={(view) => {
+          editorRef.current = view;
+          view.contentDOM.spellcheck = spellCheck ? "true" : "false";
+        }}
+        style={{ fontSize: `${editorFontSize}px` }}
+        placeholder="Start writing your thoughts..."
+      />
+      {selectionMenu && (
+        <div
+          className="fixed z-[90] flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-0.5 overflow-x-auto rounded-xl border border-border bg-elevated p-1 shadow-lg"
+          style={{ left: selectionMenu.left, top: selectionMenu.top }}
+          onMouseDown={(event) => event.preventDefault()}
+        >
+          {actions.map(([Icon, label, action], index) => (
+            <button
+              key={label}
+              type="button"
+              title={label}
+              aria-label={label}
+              onMouseDown={(event) => {
+                event.preventDefault();
+                action();
+              }}
+              className={`flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-surface hover:text-foreground ${
+                index === 3 || index === 6 ? "ml-1 border-l border-border pl-1" : ""
+              }`}
+            >
+              <Icon className="size-4" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }

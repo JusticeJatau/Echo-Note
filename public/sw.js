@@ -1,5 +1,5 @@
-const CACHE_VERSION = "echonotes-shell-v9";
-const RUNTIME_CACHE = "echonotes-runtime-v9";
+const CACHE_VERSION = "echonotes-shell-v10";
+const RUNTIME_CACHE = "echonotes-runtime-v10";
 const REQUIRED_SHELL = ["/app", "/manifest.webmanifest", "/echo8v-logo.png"];
 const OPTIONAL_SHELL = ["/", "/favicon.ico", "/offline.html"];
 

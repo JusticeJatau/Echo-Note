@@ -20,7 +20,7 @@ import {
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import * as ExpoSplashScreen from "expo-splash-screen";
 import * as Clipboard from "expo-clipboard";
@@ -421,7 +421,7 @@ function NoteScreen({ navigation, route }) {
       />
       {filter === "notes" && (
         <Pressable onPress={add} style={s.fab}>
-          <Plus color="white" />
+          <Plus color={colors.primaryText} />
         </Pressable>
       )}
     </SafeAreaView>
@@ -457,7 +457,7 @@ function Folders({ navigation }) {
             setName("");
           }}
         >
-          <Plus color={colors.primary} />
+          <Plus color={colors.accentText} />
         </Pressable>
       </View>
       <ScrollView contentContainerStyle={s.list}>
@@ -469,7 +469,7 @@ function Folders({ navigation }) {
                 navigation.navigate("FolderNotes", { id: f.id, name: f.name })
               }
             >
-              <Folder color={colors.primary} />
+              <Folder color={colors.brown} />
               <View>
                 <Text style={s.cardTitle}>{f.name}</Text>
                 <Text style={s.small}>
@@ -521,7 +521,7 @@ function FolderNotes({ route, navigation }) {
           navigation.navigate("Editor", { id: n.id });
         }}
       >
-        <Plus color="white" />
+        <Plus color={colors.primaryText} />
       </Pressable>
     </SafeAreaView>
   );
@@ -689,7 +689,7 @@ function Editor({ route, navigation }) {
                 onPress={() => update(note.id, { folder_id: null })}
                 style={[s.folderChip, !note.folder_id && s.folderChipActive]}
               >
-                <Text style={s.small}>All Notes</Text>
+                <Text style={[s.small, !note.folder_id && { color: colors.accentText, fontWeight: "700" }]}>All Notes</Text>
               </Pressable>
               {folders.map((f) => (
                 <Pressable
@@ -700,7 +700,7 @@ function Editor({ route, navigation }) {
                     note.folder_id === f.id && s.folderChipActive,
                   ]}
                 >
-                  <Text style={s.small}>{f.name}</Text>
+                  <Text style={[s.small, note.folder_id === f.id && { color: colors.accentText, fontWeight: "700" }]}>{f.name}</Text>
                 </Pressable>
               ))}
             </ScrollView>
@@ -944,7 +944,7 @@ function SettingsScreen({ navigation }) {
           onPress={() => navigation.navigate(session ? "Profile" : "Login")}
         >
           <View style={s.accountAvatar}>
-            <User color={colors.primary} size={22} />
+            <User color={colors.accentText} size={22} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={s.accountName}>
@@ -994,7 +994,7 @@ function SettingsScreen({ navigation }) {
                   : "View plans and upgrade"}
               </Text>
               <ChevronDown
-                color={colors.primary}
+                color={colors.accentText}
                 size={17}
                 style={{ transform: [{ rotate: "-90deg" }] }}
               />
@@ -1153,12 +1153,12 @@ function ClipboardSync({ navigation }) {
 }
 
 function ConnectionMethod({ icon: Icon, title, text }) {
-  return <View style={s.connectionMethod}><View style={s.connectionMethodIcon}><Icon color={colors.primary} size={19} /></View><View style={{ flex: 1 }}><Text style={s.value}>{title}</Text><Text style={s.small}>{text}</Text></View><Check color={colors.success} size={17} /></View>;
+  return <View style={s.connectionMethod}><View style={s.connectionMethodIcon}><Icon color={colors.accentText} size={19} /></View><View style={{ flex: 1 }}><Text style={s.value}>{title}</Text><Text style={s.small}>{text}</Text></View><Check color={colors.success} size={17} /></View>;
 }
 function SectionLabel({ icon: Icon, title }) {
   return (
     <View style={s.sectionLabel}>
-      <Icon size={15} color={colors.primary} />
+      <Icon size={15} color={colors.brown} />
       <Text style={s.sectionLabelText}>{title}</Text>
     </View>
   );
@@ -1168,7 +1168,7 @@ function NavigationRow({ icon: Icon, label, detail, onPress }) {
     <Pressable style={s.setting} onPress={onPress}>
       <View style={s.settingLeading}>
         <View style={s.settingIcon}>
-          <Icon size={18} color={colors.primary} />
+          <Icon size={18} color={colors.accentText} />
         </View>
         <View>
           <Text style={s.value}>{label}</Text>
@@ -1191,6 +1191,7 @@ function Toggle({ label, value, onChange }) {
         value={value}
         onValueChange={onChange}
         trackColor={{ false: colors.border, true: colors.primary }}
+        thumbColor={value ? colors.primaryText : colors.surface}
       />
     </View>
   );
@@ -1231,7 +1232,7 @@ function SelectRow({ label, value, options, onChange }) {
               >
                 <Text style={s.value}>{option.label}</Text>
                 {option.value === value && (
-                  <Check size={18} color={colors.primary} />
+                  <Check size={18} color={colors.accentText} />
                 )}
               </Pressable>
             ))}
@@ -1320,7 +1321,7 @@ function Billing({ navigation }) {
           <>
             <View style={s.billingHero}>
               <View style={s.billingIcon}>
-                <CreditCard color={colors.primary} size={24} />
+                <CreditCard color={colors.accentText} size={24} />
               </View>
               <Text style={s.planEyebrow}>YOUR CURRENT PLAN</Text>
               <Text style={s.billingPlan}>
@@ -1406,7 +1407,7 @@ function Billing({ navigation }) {
       <Modal transparent visible={planPicker} animationType="fade" onRequestClose={() => setPlanPicker(false)}>
         <Pressable style={s.dialogShade} onPress={() => setPlanPicker(false)}>
           <Pressable style={s.planDialog} onPress={(event) => event.stopPropagation()}>
-            <View style={s.dialogIcon}><CreditCard color={colors.primary} size={25} /></View>
+            <View style={s.dialogIcon}><CreditCard color={colors.accentText} size={25} /></View>
             <Text style={s.dialogTitle}>Upgrade to EchoNotes Pro</Text>
             <Text style={s.dialogText}>Choose the billing interval that works for you.</Text>
             <Pressable style={s.priceChoice} onPress={() => { setPlanPicker(false); void runBilling("monthly"); }}>
@@ -1521,7 +1522,7 @@ function Alerts({ navigation }) {
             style={[s.cardRow, !a.read && { borderColor: colors.primary }]}
           >
             <AlertCircle
-              color={a.type === "error" ? colors.danger : colors.primary}
+              color={a.type === "error" ? colors.danger : colors.info}
             />
             <View style={{ flex: 1 }}>
               <Text style={s.value}>{a.title}</Text>
@@ -1555,7 +1556,7 @@ function Help({ navigation }) {
         <Text style={s.billingSectionTitle}>Explore EchoNotes</Text>
         <View style={s.helpTabs}>
           {[["start", BookOpen, "Start"], ["writing", FileText, "Writing"], ["offline", Wifi, "Offline"]].map(([key, Icon, label]) => (
-            <Pressable key={key} onPress={() => setTopic(key)} style={[s.helpTab, topic === key && s.helpTabActive]}><Icon size={17} color={topic === key ? colors.primary : colors.muted} /><Text style={[s.helpTabText, topic === key && { color: colors.primary }]}>{label}</Text></Pressable>
+            <Pressable key={key} onPress={() => setTopic(key)} style={[s.helpTab, topic === key && s.helpTabActive]}><Icon size={17} color={topic === key ? colors.accentText : colors.muted} /><Text style={[s.helpTabText, topic === key && { color: colors.accentText }]}>{label}</Text></Pressable>
           ))}
         </View>
         <View style={s.helpGuide}><Text style={s.cardTitle}>{topics[topic][0]}</Text>{topics[topic][1].map((text, index) => <View key={text} style={s.guideRow}><View style={s.guideNumber}><Text style={s.guideNumberText}>{index + 1}</Text></View><Text style={s.guideText}>{text}</Text></View>)}</View>
@@ -1643,17 +1644,19 @@ function Feedback({ route, navigation }) {
 
 function Tabs() {
   const { colors: themeColors } = useScreenTheme();
+  const insets = useSafeAreaInsets();
   return (
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: themeColors.primary,
+        tabBarActiveTintColor: themeColors.accentText,
         tabBarInactiveTintColor: themeColors.muted,
         tabBarStyle: {
           backgroundColor: themeColors.surface,
           borderTopColor: themeColors.border,
-          height: 68,
+          height: 60 + insets.bottom,
           paddingTop: 6,
+          paddingBottom: Math.max(8, insets.bottom),
         },
       }}
     >
@@ -1805,14 +1808,13 @@ function ThemedSplash({ opacity, statusBarStyle }) {
   return (
     <Animated.View style={[s.splashPage, { opacity }]}>
       <StatusBar style={statusBarStyle} backgroundColor={colors.background} translucent={false} />
-      <View style={s.splashGlow} />
       <View style={s.splashLogoWrap}>
         <Image source={require("./assets/icon-2.png")} resizeMode="contain" style={s.splashLogo} />
       </View>
       <Text style={s.splashTitle}>EchoNotes</Text>
       <Text style={s.splashTagline}>Your thoughts, organized.</Text>
       <View style={s.splashTrack}><View style={s.splashProgress} /></View>
-      <Text style={s.splashFoot}>OFFLINE-FIRST · PRIVATE · YOURS</Text>
+      <Text style={s.splashFoot}>OFFLINE-FIRST · PRIVATE</Text>
     </Animated.View>
   );
 }
@@ -1835,14 +1837,13 @@ const createStyles = () =>
       backgroundColor: colors.background,
     },
     splashPage: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background, overflow: "hidden" },
-    splashGlow: { position: "absolute", width: 310, height: 310, borderRadius: 155, backgroundColor: colors.primarySoft, opacity: 0.7 },
-    splashLogoWrap: { width: 112, height: 112, borderRadius: 30, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.primary + "55", elevation: 8 },
-    splashLogo: { width: 88, height: 88 },
-    splashTitle: { color: colors.text, fontSize: 31, fontWeight: "900", letterSpacing: -0.8, marginTop: 22 },
-    splashTagline: { color: colors.muted, fontSize: 14, marginTop: 7 },
-    splashTrack: { width: 126, height: 4, borderRadius: 4, backgroundColor: colors.raised, overflow: "hidden", marginTop: 32 },
-    splashProgress: { width: "72%", height: 4, borderRadius: 4, backgroundColor: colors.primary },
-    splashFoot: { position: "absolute", bottom: 42, color: colors.muted, fontSize: 9, fontWeight: "800", letterSpacing: 1.5 },
+    splashLogoWrap: { width: 96, height: 96, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, overflow: "hidden" },
+    splashLogo: { width: 84, height: 84, borderRadius: 18 },
+    splashTitle: { color: colors.text, fontSize: 30, fontWeight: "800", letterSpacing: -0.7, marginTop: 20 },
+    splashTagline: { color: colors.muted, fontSize: 14, marginTop: 6 },
+    splashTrack: { width: 120, height: 3, borderRadius: 3, backgroundColor: colors.raised, overflow: "hidden", marginTop: 28 },
+    splashProgress: { width: "72%", height: 3, borderRadius: 3, backgroundColor: colors.primary },
+    splashFoot: { position: "absolute", bottom: 42, color: colors.muted, fontSize: 10, fontWeight: "700", letterSpacing: 1.4 },
     page: { flex: 1, backgroundColor: colors.background },
     header: {
       height: 92,
@@ -1860,7 +1861,7 @@ const createStyles = () =>
     headerTitle: {
       color: colors.text,
       fontSize: 18,
-      fontWeight: "800",
+      fontWeight: "700",
       marginBottom: 11,
     },
     icon: {
@@ -1876,12 +1877,13 @@ const createStyles = () =>
       backgroundColor: colors.background,
     },
     logo: {
-      color: colors.primary,
-      fontSize: 20,
-      fontWeight: "900",
-      marginBottom: 28,
+      color: colors.accentText,
+      fontSize: 19,
+      fontWeight: "800",
+      letterSpacing: -0.3,
+      marginBottom: 24,
     },
-    authTitle: { color: colors.text, fontSize: 28, fontWeight: "800" },
+    authTitle: { color: colors.text, fontSize: 28, fontWeight: "800", letterSpacing: -0.5 },
     muted: { color: colors.muted, lineHeight: 21, marginTop: 8 },
     small: { color: colors.muted, fontSize: 12, lineHeight: 18 },
     value: { color: colors.text, fontWeight: "600" },
@@ -1898,20 +1900,20 @@ const createStyles = () =>
       backgroundColor: colors.success + "12",
     },
     successText: { color: colors.success, flex: 1, fontWeight: "600" },
-    link: { color: colors.primary, textAlign: "center", marginTop: 18 },
+    link: { color: colors.accentText, fontWeight: "600", textAlign: "center", marginTop: 18 },
     input: {
-      minHeight: 52,
+      minHeight: 50,
       borderWidth: 1,
       borderColor: colors.border,
-      borderRadius: 13,
+      borderRadius: 12,
       color: colors.text,
       paddingHorizontal: 15,
       marginTop: 12,
       backgroundColor: colors.surface,
     },
     button: {
-      height: 50,
-      borderRadius: 13,
+      height: 48,
+      borderRadius: 12,
       backgroundColor: colors.primary,
       alignItems: "center",
       justifyContent: "center",
@@ -1927,7 +1929,7 @@ const createStyles = () =>
       borderWidth: 1,
       borderColor: colors.danger + "66",
     },
-    buttonText: { color: "white", fontWeight: "800" },
+    buttonText: { color: colors.primaryText, fontWeight: "700", fontSize: 14 },
     titleRow: {
       flexDirection: "row",
       alignItems: "center",
@@ -1992,12 +1994,13 @@ const createStyles = () =>
       fontSize: 11,
       lineHeight: 16,
       textAlign: "right",
+      fontVariant: ["tabular-nums"],
     },
     eyebrow: {
-      color: colors.primary,
+      color: colors.accentText,
       fontSize: 11,
-      fontWeight: "900",
-      letterSpacing: 1.4,
+      fontWeight: "700",
+      letterSpacing: 1.2,
     },
     pageTitle: {
       color: colors.text,
@@ -2026,15 +2029,15 @@ const createStyles = () =>
     searchInput: { color: colors.text, flex: 1 },
     fab: {
       position: "absolute",
-      right: 22,
-      bottom: 22,
-      width: 58,
-      height: 58,
-      borderRadius: 29,
+      right: 20,
+      bottom: 20,
+      width: 56,
+      height: 56,
+      borderRadius: 18,
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: colors.primary,
-      elevation: 8,
+      elevation: 4,
     },
     list: { padding: 16, gap: 10 },
     pad: { padding: 18, paddingBottom: 80 },
@@ -2042,7 +2045,7 @@ const createStyles = () =>
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.surface,
-      borderRadius: 15,
+      borderRadius: 12,
       padding: 16,
       marginTop: 14,
     },
@@ -2054,7 +2057,7 @@ const createStyles = () =>
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.surface,
-      borderRadius: 15,
+      borderRadius: 12,
       padding: 15,
       marginBottom: 10,
     },
@@ -2071,13 +2074,13 @@ const createStyles = () =>
       backgroundColor: colors.surface,
       borderWidth: 1,
       borderColor: colors.border,
-      borderRadius: 18,
+      borderRadius: 14,
       padding: 14,
     },
     accountAvatar: {
-      width: 46,
-      height: 46,
-      borderRadius: 23,
+      width: 44,
+      height: 44,
+      borderRadius: 12,
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: colors.primarySoft,
@@ -2085,16 +2088,16 @@ const createStyles = () =>
     accountName: {
       color: colors.text,
       fontSize: 16,
-      fontWeight: "800",
+      fontWeight: "700",
       marginBottom: 3,
     },
     planCard: {
       marginTop: 12,
-      borderRadius: 18,
-      padding: 17,
-      backgroundColor: colors.primarySoft,
+      borderRadius: 14,
+      padding: 16,
+      backgroundColor: colors.surface,
       borderWidth: 1,
-      borderColor: colors.primary + "55",
+      borderColor: colors.border,
     },
     planTop: {
       flexDirection: "row",
@@ -2102,32 +2105,32 @@ const createStyles = () =>
       justifyContent: "space-between",
     },
     planEyebrow: {
-      color: colors.primary,
+      color: colors.accentText,
       fontSize: 10,
-      fontWeight: "900",
-      letterSpacing: 1.2,
+      fontWeight: "700",
+      letterSpacing: 1.1,
     },
     planName: {
       color: colors.text,
       fontSize: 20,
-      fontWeight: "900",
+      fontWeight: "800",
       marginTop: 4,
     },
     planBadge: {
       backgroundColor: colors.primary,
-      borderRadius: 20,
+      borderRadius: 8,
       paddingHorizontal: 10,
-      paddingVertical: 5,
+      paddingVertical: 4,
     },
     planBadgeText: {
-      color: "white",
+      color: colors.primaryText,
       fontSize: 10,
-      fontWeight: "900",
+      fontWeight: "800",
       letterSpacing: 0.8,
     },
     planDescription: {
       color: colors.muted,
-      fontSize: 12,
+      fontSize: 12.5,
       lineHeight: 18,
       marginTop: 12,
     },
@@ -2136,11 +2139,11 @@ const createStyles = () =>
       alignItems: "center",
       justifyContent: "space-between",
       borderTopWidth: 1,
-      borderTopColor: colors.primary + "33",
+      borderTopColor: colors.border,
       paddingTop: 12,
       marginTop: 13,
     },
-    planAction: { color: colors.primary, fontSize: 13, fontWeight: "800" },
+    planAction: { color: colors.accentText, fontSize: 13, fontWeight: "700" },
     sectionLabel: {
       flexDirection: "row",
       alignItems: "center",
@@ -2264,7 +2267,7 @@ const createStyles = () =>
       borderRadius: 15,
       padding: 12,
     },
-    usageValue: { color: colors.text, fontSize: 17, fontWeight: "900" },
+    usageValue: { color: colors.text, fontSize: 17, fontWeight: "800", fontVariant: ["tabular-nums"] },
     usageTrack: {
       height: 4,
       borderRadius: 2,
@@ -2277,7 +2280,7 @@ const createStyles = () =>
       backgroundColor: colors.surface,
       borderWidth: 1,
       borderColor: colors.border,
-      borderRadius: 17,
+      borderRadius: 14,
       padding: 15,
       gap: 13,
     },
@@ -2285,7 +2288,7 @@ const createStyles = () =>
     featureCheck: {
       width: 24,
       height: 24,
-      borderRadius: 12,
+      borderRadius: 8,
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: colors.success + "18",
@@ -2300,7 +2303,7 @@ const createStyles = () =>
     },
     dialogShade: {
       flex: 1,
-      backgroundColor: "#000b",
+      backgroundColor: "rgba(0,0,0,0.68)",
       alignItems: "center",
       justifyContent: "center",
       padding: 20,
@@ -2308,7 +2311,7 @@ const createStyles = () =>
     planDialog: {
       width: "100%",
       maxWidth: 430,
-      borderRadius: 24,
+      borderRadius: 18,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.surface,
@@ -2318,16 +2321,16 @@ const createStyles = () =>
       width: "100%",
       maxWidth: 380,
       alignItems: "center",
-      borderRadius: 24,
+      borderRadius: 18,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.surface,
       padding: 22,
     },
     dialogIcon: {
-      width: 52,
-      height: 52,
-      borderRadius: 18,
+      width: 50,
+      height: 50,
+      borderRadius: 14,
       alignItems: "center",
       justifyContent: "center",
       alignSelf: "center",
@@ -2336,8 +2339,8 @@ const createStyles = () =>
     },
     dialogTitle: {
       color: colors.text,
-      fontSize: 21,
-      fontWeight: "900",
+      fontSize: 20,
+      fontWeight: "800",
       textAlign: "center",
     },
     dialogText: {
@@ -2349,7 +2352,7 @@ const createStyles = () =>
       marginBottom: 15,
     },
     priceChoice: {
-      minHeight: 82,
+      minHeight: 80,
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
@@ -2357,7 +2360,7 @@ const createStyles = () =>
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.raised,
-      borderRadius: 16,
+      borderRadius: 14,
       padding: 14,
       marginTop: 10,
     },
@@ -2365,71 +2368,71 @@ const createStyles = () =>
       borderColor: colors.primary,
       backgroundColor: colors.primarySoft,
     },
-    priceTitle: { color: colors.text, fontSize: 16, fontWeight: "800" },
+    priceTitle: { color: colors.text, fontSize: 16, fontWeight: "700" },
     priceCaption: { color: colors.muted, fontSize: 11, marginTop: 4 },
-    priceAmount: { color: colors.text, fontSize: 16, fontWeight: "900" },
+    priceAmount: { color: colors.text, fontSize: 16, fontWeight: "800", fontVariant: ["tabular-nums"] },
     priceUnit: { color: colors.muted, fontSize: 10, fontWeight: "500" },
     saveBadge: {
       alignSelf: "flex-start",
-      borderRadius: 8,
+      borderRadius: 6,
       backgroundColor: colors.primary,
       paddingHorizontal: 6,
       paddingVertical: 3,
       marginBottom: 5,
     },
-    saveBadgeText: { color: "white", fontSize: 8, fontWeight: "900" },
-    helpHero: { flexDirection: "row", alignItems: "center", gap: 14, borderRadius: 20, borderWidth: 1, borderColor: colors.primary + "44", backgroundColor: colors.primarySoft, padding: 16 },
-    helpLogo: { width: 58, height: 58 },
-    helpHeroTitle: { color: colors.text, fontSize: 21, fontWeight: "900", marginBottom: 4 },
+    saveBadgeText: { color: colors.primaryText, fontSize: 9, fontWeight: "800" },
+    helpHero: { flexDirection: "row", alignItems: "center", gap: 14, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, padding: 16 },
+    helpLogo: { width: 54, height: 54, borderRadius: 14 },
+    helpHeroTitle: { color: colors.text, fontSize: 20, fontWeight: "800", marginBottom: 4 },
     helpTabs: { flexDirection: "row", gap: 8 },
-    helpTab: { flex: 1, minHeight: 52, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+    helpTab: { flex: 1, minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
     helpTabActive: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-    helpTabText: { color: colors.muted, fontSize: 12, fontWeight: "800" },
-    helpGuide: { marginTop: 10, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, padding: 16 },
+    helpTabText: { color: colors.muted, fontSize: 12, fontWeight: "700" },
+    helpGuide: { marginTop: 10, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, padding: 16 },
     guideRow: { flexDirection: "row", alignItems: "flex-start", gap: 11, marginTop: 14 },
-    guideNumber: { width: 23, height: 23, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: colors.primarySoft },
-    guideNumberText: { color: colors.primary, fontSize: 11, fontWeight: "900" },
+    guideNumber: { width: 23, height: 23, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.primarySoft },
+    guideNumberText: { color: colors.accentText, fontSize: 11, fontWeight: "800" },
     guideText: { flex: 1, color: colors.muted, fontSize: 13, lineHeight: 20 },
-    helpAction: { minHeight: 76, flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 17, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, padding: 14, marginBottom: 10 },
-    helpActionIcon: { width: 40, height: 40, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: colors.raised },
-    aboutCard: { alignItems: "center", borderRadius: 22, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, padding: 20 },
-    aboutLogo: { width: 82, height: 82 },
-    aboutTitle: { color: colors.text, fontSize: 23, fontWeight: "900", marginTop: 10 },
+    helpAction: { minHeight: 74, flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, padding: 14, marginBottom: 10 },
+    helpActionIcon: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: colors.raised },
+    aboutCard: { alignItems: "center", borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, padding: 20 },
+    aboutLogo: { width: 76, height: 76, borderRadius: 18 },
+    aboutTitle: { color: colors.text, fontSize: 22, fontWeight: "800", marginTop: 10 },
     aboutVersion: { color: colors.muted, fontSize: 11, marginTop: 3 },
     aboutText: { color: colors.muted, fontSize: 13, lineHeight: 21, textAlign: "center", marginTop: 16 },
-    aboutStatus: { width: "100%", borderRadius: 15, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.raised, paddingHorizontal: 14, marginTop: 17 },
+    aboutStatus: { width: "100%", borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.raised, paddingHorizontal: 14, marginTop: 17 },
     aboutStatusRow: { minHeight: 45, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: colors.border },
-    aboutEnabled: { color: colors.success, fontSize: 12, fontWeight: "800" },
-    aboutPromise: { width: "100%", flexDirection: "row", alignItems: "flex-start", gap: 9, borderRadius: 13, backgroundColor: colors.success + "12", padding: 12, marginTop: 14 },
+    aboutEnabled: { color: colors.success, fontSize: 12, fontWeight: "700" },
+    aboutPromise: { width: "100%", flexDirection: "row", alignItems: "flex-start", gap: 9, borderRadius: 12, backgroundColor: colors.success + "12", padding: 12, marginTop: 14 },
     feedbackContent: { padding: 18, paddingBottom: 80 },
-    feedbackHero: { alignItems: "center", borderRadius: 20, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, padding: 18, marginBottom: 20 },
-    feedbackHeroIcon: { width: 52, height: 52, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.raised, marginBottom: 11 },
-    feedbackTitle: { color: colors.text, fontSize: 21, fontWeight: "900" },
-    fieldLabel: { color: colors.muted, fontSize: 10, fontWeight: "900", letterSpacing: 1.1, marginTop: 13, marginBottom: 7 },
+    feedbackHero: { alignItems: "center", borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, padding: 18, marginBottom: 20 },
+    feedbackHeroIcon: { width: 50, height: 50, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: colors.raised, marginBottom: 11 },
+    feedbackTitle: { color: colors.text, fontSize: 20, fontWeight: "800" },
+    fieldLabel: { color: colors.muted, fontSize: 10, fontWeight: "800", letterSpacing: 1.1, marginTop: 13, marginBottom: 7 },
     feedbackMeta: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 8 },
     clipboardContent: { padding: 18, paddingBottom: 90 },
-    clipboardHero: { alignItems: "center", overflow: "hidden", borderRadius: 24, borderWidth: 1, borderColor: colors.primary + "45", backgroundColor: colors.primarySoft, paddingHorizontal: 20, paddingVertical: 25 },
-    clipboardHeroIcon: { width: 66, height: 66, borderRadius: 22, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.primary + "55", backgroundColor: colors.surface, marginBottom: 13 },
-    clipboardBadge: { flexDirection: "row", alignItems: "center", gap: 5, borderRadius: 20, backgroundColor: colors.primary + "18", paddingHorizontal: 10, paddingVertical: 5 },
-    clipboardBadgeText: { color: colors.primary, fontSize: 9, fontWeight: "900", letterSpacing: 1.1 },
-    clipboardTitle: { color: colors.text, fontSize: 24, fontWeight: "900", letterSpacing: -0.5, textAlign: "center", marginTop: 13 },
+    clipboardHero: { alignItems: "center", overflow: "hidden", borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, paddingHorizontal: 20, paddingVertical: 24 },
+    clipboardHeroIcon: { width: 62, height: 62, borderRadius: 16, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.border, backgroundColor: colors.raised, marginBottom: 13 },
+    clipboardBadge: { flexDirection: "row", alignItems: "center", gap: 5, borderRadius: 8, backgroundColor: colors.raised, paddingHorizontal: 10, paddingVertical: 5 },
+    clipboardBadgeText: { color: colors.accentText, fontSize: 10, fontWeight: "700", letterSpacing: 1 },
+    clipboardTitle: { color: colors.text, fontSize: 22, fontWeight: "800", letterSpacing: -0.4, textAlign: "center", marginTop: 13 },
     clipboardLead: { color: colors.muted, fontSize: 13, lineHeight: 20, textAlign: "center", marginTop: 8 },
-    clipboardStatus: { minHeight: 72, flexDirection: "row", alignItems: "center", gap: 11, borderRadius: 17, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, paddingHorizontal: 14, marginTop: 13 },
+    clipboardStatus: { minHeight: 72, flexDirection: "row", alignItems: "center", gap: 11, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, paddingHorizontal: 14, marginTop: 13 },
     clipboardStatusDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.muted },
-    clipboardLocal: { color: colors.muted, fontSize: 9, fontWeight: "900", letterSpacing: 1 },
+    clipboardLocal: { color: colors.muted, fontSize: 9, fontWeight: "800", letterSpacing: 1 },
     clipboardActions: { flexDirection: "row", gap: 10 },
-    clipboardAction: { flex: 1, minHeight: 165, borderRadius: 19, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, padding: 15 },
-    clipboardActionIcon: { width: 46, height: 46, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: colors.primarySoft, marginBottom: 13 },
-    clipboardActionTitle: { color: colors.text, fontSize: 15, fontWeight: "800" },
+    clipboardAction: { flex: 1, minHeight: 160, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, padding: 15 },
+    clipboardActionIcon: { width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: colors.primarySoft, marginBottom: 13 },
+    clipboardActionTitle: { color: colors.text, fontSize: 15, fontWeight: "700" },
     clipboardActionText: { color: colors.muted, fontSize: 11, lineHeight: 17, marginTop: 6 },
-    connectionMethods: { overflow: "hidden", borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+    connectionMethods: { overflow: "hidden", borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
     connectionMethod: { minHeight: 72, flexDirection: "row", alignItems: "center", gap: 11, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: 14 },
     connectionMethodIcon: { width: 38, height: 38, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: colors.primarySoft },
-    clipboardEmpty: { alignItems: "center", borderRadius: 18, borderWidth: 1, borderStyle: "dashed", borderColor: colors.border, backgroundColor: colors.surface, padding: 21 },
-    clipboardEmptyTitle: { color: colors.text, fontSize: 15, fontWeight: "800", marginTop: 10, marginBottom: 4 },
-    clipboardSecondaryButton: { minHeight: 40, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, borderRadius: 12, borderWidth: 1, borderColor: colors.primary + "66", paddingHorizontal: 15, marginTop: 14 },
-    clipboardSecondaryText: { color: colors.primary, fontSize: 12, fontWeight: "800" },
-    clipboardPrivacy: { flexDirection: "row", alignItems: "flex-start", gap: 11, borderRadius: 16, backgroundColor: colors.success + "12", borderWidth: 1, borderColor: colors.success + "35", padding: 14, marginTop: 20 },
+    clipboardEmpty: { alignItems: "center", borderRadius: 14, borderWidth: 1, borderStyle: "dashed", borderColor: colors.border, backgroundColor: colors.surface, padding: 21 },
+    clipboardEmptyTitle: { color: colors.text, fontSize: 15, fontWeight: "700", marginTop: 10, marginBottom: 4 },
+    clipboardSecondaryButton: { minHeight: 40, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, borderRadius: 10, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 15, marginTop: 14 },
+    clipboardSecondaryText: { color: colors.accentText, fontSize: 12, fontWeight: "700" },
+    clipboardPrivacy: { flexDirection: "row", alignItems: "flex-start", gap: 11, borderRadius: 14, backgroundColor: colors.success + "12", borderWidth: 1, borderColor: colors.success + "35", padding: 14, marginTop: 20 },
     tabs: {
       flexGrow: 0,
       height: 43,
@@ -2454,6 +2457,7 @@ const createStyles = () =>
       height: 48,
       borderBottomWidth: 1,
       borderColor: colors.border,
+      backgroundColor: colors.surface,
     },
     tool: {
       width: 46,
@@ -2470,7 +2474,7 @@ const createStyles = () =>
       padding: 0,
     },
     tagInput: {
-      color: colors.primary,
+      color: colors.accentText,
       borderBottomWidth: 1,
       borderColor: colors.border,
       paddingVertical: 10,
@@ -2479,14 +2483,15 @@ const createStyles = () =>
     folderChip: {
       borderWidth: 1,
       borderColor: colors.border,
-      borderRadius: 20,
+      borderRadius: 8,
       paddingHorizontal: 12,
       paddingVertical: 7,
       marginRight: 7,
+      backgroundColor: colors.surface,
     },
     folderChipActive: {
       borderColor: colors.primary,
-      backgroundColor: colors.primary + "22",
+      backgroundColor: colors.primarySoft,
     },
     noteContent: {
       color: colors.text,

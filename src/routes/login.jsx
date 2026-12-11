@@ -2,7 +2,6 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { AuthShell } from "@/components/AuthShell";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -34,12 +33,12 @@ function LoginPage() {
   }
 
   async function google() {
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
+    setError(null);
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/app` },
     });
-    if (result.error) return setError("Google sign-in failed. Please try again.");
-    if (result.redirected) return;
-    void navigate({ to: "/app" });
+    if (oauthError) return setError(oauthError.message || "Google sign-in failed. Please try again.");
   }
 
   return (
@@ -51,7 +50,7 @@ function LoginPage() {
       footer={
         <>
           <span className="text-muted-foreground">New to EchoNotes? </span>
-          <Link to="/signup" className="text-primary hover:underline">
+          <Link to="/signup" className="font-medium text-accent-text hover:underline">
             Create an account
           </Link>
         </>
@@ -64,7 +63,7 @@ function LoginPage() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com"
-          className="h-11 w-full rounded-lg border border-input bg-surface px-3.5 text-sm outline-none focus:border-ring"
+          className="h-11 w-full rounded-lg border border-input bg-surface px-3.5 text-sm outline-none placeholder:text-muted-foreground focus:border-ring"
         />
         <input
           type="password"
@@ -72,17 +71,17 @@ function LoginPage() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Password"
-          className="h-11 w-full rounded-lg border border-input bg-surface px-3.5 text-sm outline-none focus:border-ring"
+          className="h-11 w-full rounded-lg border border-input bg-surface px-3.5 text-sm outline-none placeholder:text-muted-foreground focus:border-ring"
         />
         <div className="text-right">
-          <Link to="/forgot-password" className="text-xs text-muted-foreground hover:text-primary">
+          <Link to="/forgot-password" className="text-xs text-muted-foreground hover:text-accent-text">
             Forgot password?
           </Link>
         </div>
         <button
           type="submit"
           disabled={busy}
-          className="h-11 w-full rounded-lg bg-primary text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+          className="h-11 w-full rounded-lg bg-primary text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
         >
           {busy ? "Signing in…" : "Sign in"}
         </button>

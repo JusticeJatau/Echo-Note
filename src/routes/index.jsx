@@ -1,25 +1,64 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Cloud, FileText, Folder, Search, Sparkles } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ArrowRight, Cloud, FileText, Folder, Search } from "lucide-react";
 
 export const Route = createFileRoute("/")({ component: WelcomePage });
 
 function WelcomePage() {
-  const [loading, setLoading] = useState(true);
-  useEffect(() => { const timer = setTimeout(() => setLoading(false), 900); return () => clearTimeout(timer); }, []);
-  if (loading) return <main className="flex min-h-screen flex-col items-center justify-center bg-background"><img src="/echo8v-logo.png" alt="Echo8V" className="size-28 animate-pulse object-contain drop-shadow-2xl" /><h1 className="mt-5 text-xl font-semibold">Echo8V Notes</h1><div className="mt-7 h-1 w-40 overflow-hidden rounded-full bg-surface"><div className="h-full w-2/3 animate-pulse rounded-full bg-primary" /></div></main>;
+  const pillars = [
+    { icon: FileText, title: "Focused writing", body: "Live Markdown preview without syntax clutter." },
+    { icon: Folder, title: "Quiet organization", body: "Folders, tags, and instant connections between notes." },
+    { icon: Search, title: "Command search", body: "Find any thought or tag across your library." },
+    { icon: Cloud, title: "Offline-first sync", body: "Saved locally on this device, synced when signed in." },
+  ];
 
-  return <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-5 py-10">
-    <div className="absolute left-1/2 top-1/3 size-[420px] -translate-x-1/2 rounded-full bg-primary/10 blur-[120px]" />
-    <section className="relative w-full max-w-lg text-center">
-      <img src="/echo8v-logo.png" alt="Echo8V" className="mx-auto size-24 object-contain drop-shadow-xl" />
-      <h1 className="mt-6 text-3xl font-bold tracking-tight">Welcome to Echo8V Notes</h1>
-      <p className="mt-3 text-sm text-primary">Your thoughts, organized and always with you.</p>
-      <div className="mx-auto mt-8 grid max-w-sm grid-cols-2 gap-3 text-left">
-        {[[FileText,"Write freely"],[Folder,"Stay organized"],[Search,"Find anything"],[Cloud,"Work offline"]].map(([Icon,label]) => <div key={label} className="flex items-center gap-3 rounded-xl border border-border bg-card/70 p-3 text-sm"><Icon className="size-4 text-primary" />{label}</div>)}
-      </div>
-      <Link to="/app" className="mt-9 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary text-sm font-medium text-primary-foreground"><Sparkles className="size-4" />Get Started</Link>
-      <p className="mt-4 text-xs text-muted-foreground">Already have an account? <Link to="/login" className="text-primary hover:underline">Sign in</Link></p>
-    </section>
-  </main>;
+  return (
+    <main className="flex min-h-dvh items-center justify-center bg-background px-5 py-12 safe-top safe-bottom">
+      <section className="w-full max-w-xl">
+        <div className="flex items-center gap-3">
+          <img src="/echo8v-logo.png" alt="EchoNotes" className="size-11 rounded-xl object-contain" />
+          <div>
+            <span className="block text-sm font-semibold tracking-tight text-foreground">EchoNotes</span>
+            <span className="block text-xs text-muted-foreground">By Echo8V</span>
+          </div>
+        </div>
+
+        <h1 className="mt-8 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          A calm place for your everyday thinking.
+        </h1>
+        <p className="mt-3 max-w-lg text-base leading-relaxed text-muted-foreground">
+          Write naturally, organize with subtle structure, and keep every note available offline across web and mobile.
+        </p>
+
+        <div className="mt-8 grid gap-3 sm:grid-cols-2">
+          {pillars.map(({ icon: Icon, title, body }) => (
+            <div key={title} className="rounded-xl border border-border bg-card p-4">
+              <div className="flex items-center gap-2.5">
+                <span className="flex size-8 items-center justify-center rounded-lg bg-surface text-brown">
+                  <Icon className="size-4" />
+                </span>
+                <h2 className="text-sm font-semibold text-foreground">{title}</h2>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{body}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <Link
+            to="/app"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+          >
+            Open Workspace
+            <ArrowRight className="size-4" />
+          </Link>
+          <Link
+            to="/login"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-card px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface"
+          >
+            Sign in to sync
+          </Link>
+        </div>
+      </section>
+    </main>
+  );
 }

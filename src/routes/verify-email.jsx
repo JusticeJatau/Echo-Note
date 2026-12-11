@@ -28,7 +28,7 @@ function VerifyEmailPage() {
           : "We sent you a confirmation link. Click it to activate sync."
       }
       footer={
-        <Link to="/login" className="text-primary hover:underline">
+        <Link to="/login" className="font-medium text-accent-text hover:underline">
           Back to sign in
         </Link>
       }

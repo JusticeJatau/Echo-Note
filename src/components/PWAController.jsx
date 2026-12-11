@@ -70,9 +70,43 @@ export function PWAController() {
     setInstallPrompt(null);
   }
 
-  return <>
-    {offlineReady ? <div role="status" className="fixed right-4 top-4 z-[121] flex items-center gap-2 rounded-full border border-success/30 bg-card/95 px-3 py-2 text-xs font-medium text-success shadow-xl backdrop-blur"><Wifi className="size-4"/>Ready for offline use</div> : null}
-    {!online || restored ? <div role="status" className={`fixed right-4 top-4 z-[120] flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-medium shadow-xl backdrop-blur ${online ? "border-success/30 bg-card/95 text-success" : "border-warning/30 bg-card/95 text-warning"}`}>{online ? <Wifi className="size-4"/> : <WifiOff className="size-4"/>}{online ? "Back online" : "Offline — changes stay on this device"}</div> : null}
-    {installPrompt ? <div className="fixed bottom-20 right-4 z-[110] w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-border bg-card p-4 shadow-2xl lg:bottom-5"><button onClick={dismissInstall} aria-label="Dismiss install prompt" className="absolute right-3 top-3 rounded-md p-1 text-muted-foreground hover:bg-surface"><X className="size-4"/></button><div className="flex gap-3"><img src="/echo8v-logo.png" alt="" className="size-11 object-contain"/><div className="pr-6"><p className="text-sm font-semibold">Install EchoNotes</p><p className="mt-1 text-xs leading-5 text-muted-foreground">Open your notes faster and launch the app when you're offline.</p></div></div><button onClick={() => void installApp()} className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary text-sm font-medium text-primary-foreground"><Download className="size-4"/>Install app</button></div> : null}
-  </>;
+  return (
+    <>
+      {offlineReady ? (
+        <div role="status" className="fixed right-4 top-4 z-[121] flex items-center gap-2 rounded-lg border border-success/35 bg-card px-3.5 py-2 text-xs font-medium text-success shadow-sm">
+          <Wifi className="size-4" />
+          Ready for offline use
+        </div>
+      ) : null}
+      {!online || restored ? (
+        <div role="status" className={`fixed right-4 top-4 z-[120] flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium shadow-sm ${online ? "border-success/35 bg-card text-success" : "border-warning/35 bg-card text-warning"}`}>
+          {online ? <Wifi className="size-4" /> : <WifiOff className="size-4" />}
+          {online ? "Back online" : "Offline — changes stay on this device"}
+        </div>
+      ) : null}
+      {installPrompt ? (
+        <div className="fixed bottom-20 right-4 z-[110] w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-border bg-card p-4 shadow-lg lg:bottom-5">
+          <button onClick={dismissInstall} aria-label="Dismiss install prompt" className="absolute right-3 top-3 flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-surface">
+            <X className="size-4" />
+          </button>
+          <div className="flex gap-3">
+            <img src="/echo8v-logo.png" alt="EchoNotes" className="size-10 rounded-xl object-contain" />
+            <div className="pr-6">
+              <p className="text-sm font-semibold text-foreground">Install EchoNotes</p>
+              <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                Open your notes faster and launch the workspace anytime offline.
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => void installApp()}
+            className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+          >
+            <Download className="size-4" />
+            Install app
+          </button>
+        </div>
+      ) : null}
+    </>
+  );
 }

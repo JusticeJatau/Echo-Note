@@ -5,13 +5,18 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * EchoNotes design system.
- * Dark, near-black surfaces with violet accents.
- * All colors are oklch semantic tokens — never hardcode colors in components.
+ * EchoNotes Hybrid Productivity Design System
+ * Palette:
+ *   Soft Wood:   #C5A47E
+ *   Charcoal:    #252522
+ *   Warm Ivory:  #F5F2EB
+ *   Stone Grey:  #A6A08F
+ *   Muted Brown: #8D7359
+ *   Muted Blue:  #536B85
  */
 
 @theme inline {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   --radius-sm: calc(var(--radius) - 4px);
@@ -36,6 +41,9 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-accent-text: var(--accent-text);
+  --color-brown: var(--brown);
+  --color-info: var(--info);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
@@ -62,80 +70,102 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* Dark theme — deep charcoal surfaces, warm ivory ink, soft wood accents */
 :root {
   --radius: 0.625rem;
 
-  /* Core surfaces — near-black */
-  --background: oklch(0.155 0.012 275);
-  --foreground: oklch(0.96 0.005 280);
-  --surface: oklch(0.185 0.014 277);
-  --surface-2: oklch(0.215 0.016 277);
-  --elevated: oklch(0.235 0.018 278);
+  --background: #1b1b18;
+  --foreground: #f5f2eb;
+  --surface: #252522;
+  --surface-2: #2e2e2a;
+  --elevated: #34342f;
 
-  --card: oklch(0.195 0.014 277);
-  --card-foreground: oklch(0.96 0.005 280);
-  --popover: oklch(0.205 0.016 277);
-  --popover-foreground: oklch(0.96 0.005 280);
+  --card: #22221f;
+  --card-foreground: #f5f2eb;
+  --popover: #272723;
+  --popover-foreground: #f5f2eb;
 
-  /* Violet accent */
-  --primary: oklch(0.55 0.235 292);
-  --primary-foreground: oklch(0.985 0.002 280);
+  --primary: #c5a47e;
+  --primary-foreground: #252522;
+  --accent-text: #c5a47e;
+  --brown: #8d7359;
+  --info: #536b85;
 
-  --secondary: oklch(0.235 0.018 278);
-  --secondary-foreground: oklch(0.93 0.006 280);
-  --muted: oklch(0.225 0.016 278);
-  --muted-foreground: oklch(0.66 0.018 278);
-  --accent: oklch(0.27 0.045 290);
-  --accent-foreground: oklch(0.96 0.005 280);
+  --secondary: #2d2b26;
+  --secondary-foreground: #ebe6db;
+  --muted: #2a2a26;
+  --muted-foreground: #a6a08f;
+  --accent: #332e26;
+  --accent-foreground: #f5f2eb;
 
-  --destructive: oklch(0.62 0.21 22);
-  --destructive-foreground: oklch(0.98 0.002 280);
-  --success: oklch(0.72 0.17 155);
-  --warning: oklch(0.79 0.16 78);
+  --destructive: #d46a62;
+  --destructive-foreground: #fbf9f5;
+  --success: #70a37f;
+  --warning: #cfa15a;
 
-  --border: oklch(0.28 0.017 278);
-  --input: oklch(0.26 0.017 278);
-  --ring: oklch(0.6 0.2 292);
+  --border: #363530;
+  --input: #3c3b35;
+  --ring: #536b85;
 
-  --chart-1: oklch(0.55 0.235 292);
-  --chart-2: oklch(0.72 0.17 155);
-  --chart-3: oklch(0.79 0.16 78);
-  --chart-4: oklch(0.65 0.19 250);
-  --chart-5: oklch(0.62 0.21 22);
+  --chart-1: #c5a47e;
+  --chart-2: #8d7359;
+  --chart-3: #536b85;
+  --chart-4: #a6a08f;
+  --chart-5: #70a37f;
 
-  --sidebar: oklch(0.175 0.013 277);
-  --sidebar-foreground: oklch(0.9 0.006 280);
-  --sidebar-primary: oklch(0.55 0.235 292);
-  --sidebar-primary-foreground: oklch(0.985 0.002 280);
-  --sidebar-accent: oklch(0.25 0.03 288);
-  --sidebar-accent-foreground: oklch(0.97 0.005 280);
-  --sidebar-border: oklch(0.26 0.016 278);
-  --sidebar-ring: oklch(0.6 0.2 292);
+  --sidebar: #1f1f1c;
+  --sidebar-foreground: #eae6dc;
+  --sidebar-primary: #c5a47e;
+  --sidebar-primary-foreground: #252522;
+  --sidebar-accent: #2f2b24;
+  --sidebar-accent-foreground: #f5f2eb;
+  --sidebar-border: #32312c;
+  --sidebar-ring: #536b85;
 }
 
+/* Light theme — warm ivory canvas, crisp warm paper editor, charcoal ink */
 .light {
-  --background: oklch(0.985 0.004 280);
-  --foreground: oklch(0.19 0.014 277);
-  --surface: oklch(0.96 0.007 280);
-  --surface-2: oklch(0.925 0.01 280);
-  --elevated: oklch(0.89 0.012 280);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.19 0.014 277);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.19 0.014 277);
-  --secondary: oklch(0.93 0.01 280);
-  --secondary-foreground: oklch(0.22 0.015 277);
-  --muted: oklch(0.94 0.009 280);
-  --muted-foreground: oklch(0.5 0.018 278);
-  --accent: oklch(0.92 0.035 292);
-  --accent-foreground: oklch(0.24 0.03 288);
-  --border: oklch(0.86 0.012 278);
-  --input: oklch(0.84 0.014 278);
-  --sidebar: oklch(0.955 0.009 280);
-  --sidebar-foreground: oklch(0.25 0.014 277);
-  --sidebar-accent: oklch(0.9 0.035 292);
-  --sidebar-accent-foreground: oklch(0.22 0.025 288);
-  --sidebar-border: oklch(0.84 0.014 278);
+  --background: #f5f2eb;
+  --foreground: #252522;
+  --surface: #ece7dc;
+  --surface-2: #e2dcd0;
+  --elevated: #fbf9f4;
+
+  --card: #fbf9f4;
+  --card-foreground: #252522;
+  --popover: #fbf9f4;
+  --popover-foreground: #252522;
+
+  --primary: #c5a47e;
+  --primary-foreground: #252522;
+  --accent-text: #7c6246;
+  --brown: #8d7359;
+  --info: #536b85;
+
+  --secondary: #e9e4d8;
+  --secondary-foreground: #252522;
+  --muted: #eae5d9;
+  --muted-foreground: #6c6659;
+  --accent: #e7dfd0;
+  --accent-foreground: #252522;
+
+  --destructive: #b44c44;
+  --destructive-foreground: #fbf9f4;
+  --success: #4c7a5a;
+  --warning: #a8752c;
+
+  --border: #ddd6c7;
+  --input: #d2cab9;
+  --ring: #536b85;
+
+  --sidebar: #efeae0;
+  --sidebar-foreground: #252522;
+  --sidebar-primary: #c5a47e;
+  --sidebar-primary-foreground: #252522;
+  --sidebar-accent: #e5decb;
+  --sidebar-accent-foreground: #252522;
+  --sidebar-border: #dcd5c6;
+  --sidebar-ring: #536b85;
 }
 
 @layer base {
@@ -149,43 +179,74 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior-y: none;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [role="button"]:focus-visible,
+  [role="separator"]:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
   }
 
   ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 9px;
+    height: 9px;
   }
   ::-webkit-scrollbar-thumb {
     background: var(--color-surface-2);
     border-radius: 999px;
-    border: 3px solid transparent;
+    border: 2px solid transparent;
     background-clip: content-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: var(--color-elevated);
+    background: var(--color-muted-foreground);
     background-clip: content-box;
   }
 }
 
-@utility echo-brand-gradient {
-  background-image: linear-gradient(
-    140deg,
-    oklch(0.6 0.23 292) 0%,
-    oklch(0.48 0.2 285) 100%
-  );
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-@utility echo-glow {
-  box-shadow: 0 0 0 1px oklch(0.55 0.235 292 / 0.35), 0 8px 30px oklch(0.55 0.235 292 / 0.18);
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
-/* CodeMirror ships with its own surface colors. Keep every editor layer tied
- * to the EchoNotes theme so its default light theme can never bleed through. */
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* CodeMirror editor styling — aligned to Warm Ivory & Charcoal surfaces */
 .echonotes-editor,
 .echonotes-editor .cm-editor,
 .echonotes-editor .cm-scroller,
 .echonotes-editor .cm-content {
-  background-color: var(--color-background) !important;
+  background-color: var(--color-card) !important;
   color: var(--color-foreground);
 }
 
@@ -215,5 +276,5 @@
 
 .echonotes-editor .cm-placeholder {
   color: var(--color-muted-foreground);
-  opacity: 0.75;
+  opacity: 0.72;
 }

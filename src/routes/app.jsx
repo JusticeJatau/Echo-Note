@@ -95,11 +95,18 @@ function AppLayout() {
   }
 
   if (loading || !hydrated) {
-    return <div className="flex h-screen items-center justify-center bg-background text-foreground"><div className="text-center"><img src="/echo8v-logo.png" alt="Echo8V" className="mx-auto size-16 animate-pulse object-contain"/><p className="mt-3 text-sm text-muted-foreground">Opening your local workspace…</p></div></div>;
+    return (
+      <div className="flex h-dvh items-center justify-center bg-background text-foreground">
+        <div className="text-center">
+          <img src="/echo8v-logo.png" alt="EchoNotes" className="mx-auto size-14 rounded-2xl object-contain" />
+          <p className="mt-3 text-sm text-muted-foreground">Opening your local workspace…</p>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-background text-foreground">
+    <div className="flex h-dvh w-full overflow-hidden bg-background text-foreground">
       <AppSidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileHeader />
@@ -112,21 +119,21 @@ function AppLayout() {
       <CommandPalette />
       <ProductPanels />
       {user && guestData ? (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 p-4" role="dialog" aria-modal="true" aria-labelledby="guest-notes-title">
-          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl">
-            <img src="/echo8v-logo.png" alt="" className="size-11 object-contain" />
-            <h2 id="guest-notes-title" className="mt-4 text-xl font-semibold">Add your local notes?</h2>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="guest-notes-title">
+          <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-xl">
+            <img src="/echo8v-logo.png" alt="" className="size-11 rounded-xl object-contain" />
+            <h2 id="guest-notes-title" className="mt-4 text-xl font-semibold tracking-tight">Add your local notes?</h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              We found {guestData.notes} {guestData.notes === 1 ? "note" : "notes"}
-              {guestData.folders ? ` and ${guestData.folders} ${guestData.folders === 1 ? "folder" : "folders"}` : ""} created while you were signed out.
+              We found <span className="font-medium text-foreground tabular-nums">{guestData.notes}</span> {guestData.notes === 1 ? "note" : "notes"}
+              {guestData.folders ? <> and <span className="font-medium text-foreground tabular-nums">{guestData.folders}</span> {guestData.folders === 1 ? "folder" : "folders"}</> : ""} created while you were signed out.
               Add them to this account so they can sync across your devices.
             </p>
             {claimError ? <p className="mt-3 text-sm text-destructive">{claimError}</p> : null}
             <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <button type="button" disabled={claiming} onClick={keepGuestNotesSeparate} className="rounded-lg border border-border px-4 py-2.5 text-sm font-medium hover:bg-surface disabled:opacity-50">
+              <button type="button" disabled={claiming} onClick={keepGuestNotesSeparate} className="min-h-11 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface disabled:opacity-50">
                 Keep separate
               </button>
-              <button type="button" disabled={claiming} onClick={addGuestNotesToAccount} className="rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50">
+              <button type="button" disabled={claiming} onClick={addGuestNotesToAccount} className="min-h-11 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50">
                 {claiming ? "Adding notes…" : "Add to my account"}
               </button>
             </div>

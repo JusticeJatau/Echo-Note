@@ -58,40 +58,44 @@ export function CommandPalette() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 pt-[12vh] backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 px-4 pt-[10dvh] backdrop-blur-xs"
       onClick={() => setOpen(false)}
     >
       <div
-        className="w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Command search"
+        className="w-full max-w-xl overflow-hidden rounded-xl border border-border bg-card shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 border-b border-border px-4">
-          <Search className="size-4 text-muted-foreground" />
+          <Search className="size-4 shrink-0 text-muted-foreground" />
           <input
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search notes or run a command…"
-            className="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+            className="h-12 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
           />
-          <kbd className="rounded border border-border px-1.5 py-0.5 text-[10px] text-muted-foreground">
+          <kbd className="rounded border border-border bg-surface px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
             ESC
           </kbd>
         </div>
-        <div className="max-h-80 overflow-y-auto p-2">
+        <div className="max-h-[68dvh] overflow-y-auto p-2">
           <p className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             Actions
           </p>
           {actions.map((action) => (
             <button
               key={action.label}
+              type="button"
               onClick={() => {
                 action.run();
                 setOpen(false);
               }}
-              className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-surface"
+              className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-surface"
             >
-              <action.icon className="size-4 text-muted-foreground" />
+              <action.icon className="size-4 shrink-0 text-brown" />
               {action.label}
             </button>
           ))}
@@ -103,14 +107,15 @@ export function CommandPalette() {
               {results.map((note) => (
                 <button
                   key={note.id}
+                  type="button"
                   onClick={() => {
                     setActiveNote(note.id);
                     void navigate({ to: "/app" });
                     setOpen(false);
                   }}
-                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-surface"
+                  className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-surface"
                 >
-                  <FileText className="size-4 text-muted-foreground" />
+                  <FileText className="size-4 shrink-0 text-muted-foreground" />
                   <span className="truncate">{note.title || "Untitled"}</span>
                 </button>
               ))}

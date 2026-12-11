@@ -37,7 +37,7 @@ function ForgotPasswordPage() {
       error={error}
       notice={sent ? "Check your inbox for the reset link." : null}
       footer={
-        <Link to="/login" className="text-primary hover:underline">
+        <Link to="/login" className="font-medium text-accent-text hover:underline">
           Back to sign in
         </Link>
       }
@@ -49,11 +49,11 @@ function ForgotPasswordPage() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com"
-          className="h-11 w-full rounded-lg border border-input bg-surface px-3.5 text-sm outline-none focus:border-ring"
+          className="h-11 w-full rounded-lg border border-input bg-surface px-3.5 text-sm outline-none placeholder:text-muted-foreground focus:border-ring"
         />
         <button
           type="submit"
-          className="h-11 w-full rounded-lg bg-primary text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+          className="h-11 w-full rounded-lg bg-primary text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
         >
           Send reset link
         </button>
