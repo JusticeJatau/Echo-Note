@@ -1,8 +1,9 @@
 import CodeMirror from "@uiw/react-codemirror";
 import { markdown } from "@codemirror/lang-markdown";
+import { languages } from "@codemirror/language-data";
 import { RangeSetBuilder } from "@codemirror/state";
 import { Decoration, EditorView, ViewPlugin, WidgetType, scrollPastEnd } from "@codemirror/view";
-import { Bold, Code, Heading1, Heading2, Heading3, Italic, Link2, List, Quote, Strikethrough } from "lucide-react";
+import { Bold, Code, Heading1, Heading2, Heading3, Italic, Link2, List, Quote, Strikethrough, Underline as UnderlineIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { resolveTheme, usePreferences } from "@/store/preferences";
 
@@ -81,6 +82,7 @@ function buildDecorations(view) {
       addInline(ranges, line, /\*\*(.+?)\*\*/g, "cm-md-strong");
       addInline(ranges, line, /(?<!\*)\*([^*\n]+)\*(?!\*)/g, "cm-md-em", 1);
       addInline(ranges, line, /~~(.+?)~~/g, "cm-md-strike");
+      addInline(ranges, line, /<u>(.+?)<\/u>/g, "cm-md-underline", 3);
       addInline(ranges, line, /`([^`]+?)`/g, "cm-md-code", 1);
       addInline(ranges, line, /\[\[(.+?)\]\]/g, "cm-md-note-link");
       addMarkdownLinks(ranges, line);
@@ -143,11 +145,11 @@ const editorTheme = EditorView.theme({
   ".cm-line": { padding: "1px 0" },
   ".cm-focused": { outline: "none" },
   ".cm-cursor": { borderLeftColor: "var(--color-primary)", borderLeftWidth: "2px" },
-  ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": { background: "color-mix(in srgb, var(--color-primary) 26%, transparent)" },
+  ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": { background: "color-mix(in srgb, var(--color-primary) 30%, transparent) !important" },
   ".cm-gutters": { display: "none" },
   ".cm-activeLine": { background: "transparent" },
   ".cm-md-syntax": { color: "var(--color-brown)", opacity: ".85" },
-  ".cm-md-heading": { color: "var(--color-foreground)", fontWeight: "700", lineHeight: "1.35" },
+  ".cm-md-heading": { color: "var(--color-foreground)", fontWeight: "700", lineHeight: "1.35", textDecoration: "none" },
   ".cm-md-h1": { fontSize: "1.95rem" },
   ".cm-md-h2": { fontSize: "1.55rem" },
   ".cm-md-h3": { fontSize: "1.28rem" },
@@ -155,6 +157,7 @@ const editorTheme = EditorView.theme({
   ".cm-md-strong": { fontWeight: "700", color: "var(--color-foreground)" },
   ".cm-md-em": { fontStyle: "italic" },
   ".cm-md-strike": { textDecoration: "line-through", color: "var(--color-muted-foreground)" },
+  ".cm-md-underline": { textDecoration: "underline", textDecorationThickness: "2px", textUnderlineOffset: "3px" },
   ".cm-md-code": { fontFamily: "var(--font-mono)", background: "var(--color-surface)", color: "var(--color-accent-text)", borderRadius: "5px", padding: "2px 5px", fontSize: "0.9em" },
   ".cm-md-code-block-line": { background: "var(--color-surface)", paddingLeft: "16px", paddingRight: "16px" },
   ".cm-md-code-fence-open": { minHeight: "10px", color: "var(--color-muted-foreground)", borderRadius: "8px 8px 0 0", marginTop: "8px" },
@@ -174,7 +177,7 @@ export function LiveMarkdownEditor({ value, onChange, editorRef, readOnly = fals
   const [selectionMenu, setSelectionMenu] = useState(null);
 
   const extensions = useMemo(() => [
-    markdown(),
+    markdown({ codeLanguages: languages }),
     ...(editorMode === "live-preview" ? [livePreview()] : []),
     editorTheme,
     EditorView.theme({ "&": { fontSize: `${editorFontSize}px` } }),
@@ -233,6 +236,7 @@ export function LiveMarkdownEditor({ value, onChange, editorRef, readOnly = fals
   const actions = [
     [Bold, "Bold", () => wrapSelection("**")],
     [Italic, "Italic", () => wrapSelection("*")],
+    [UnderlineIcon, "Underline", () => wrapSelection("<u>", "</u>")],
     [Strikethrough, "Strikethrough", () => wrapSelection("~~")],
     [Heading1, "Heading 1", () => prefixLines("# ")],
     [Heading2, "Heading 2", () => prefixLines("## ")],

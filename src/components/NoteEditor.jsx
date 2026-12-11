@@ -25,6 +25,7 @@ import {
   Strikethrough,
   Sun,
   Trash2,
+  Underline as UnderlineIcon,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -41,6 +42,7 @@ const tools = [
   { icon: Heading3, label: "Heading 3", insert: "### " },
   { icon: Bold, label: "Bold", insert: "**bold**" },
   { icon: Italic, label: "Italic", insert: "*italic*" },
+  { icon: UnderlineIcon, label: "Underline", insert: "<u>text</u>" },
   { icon: Strikethrough, label: "Strikethrough", insert: "~~text~~" },
   { icon: Link2, label: "Link", insert: "[label](url)" },
   { icon: Quote, label: "Quote", insert: "> " },
@@ -142,6 +144,10 @@ export function NoteEditor({ note, mobileVisible = false, onMobileBack }) {
       if (key === "i") {
         event.preventDefault();
         wrapSelection("*");
+      }
+      if (key === "u") {
+        event.preventDefault();
+        wrapSelection("<u>", "</u>");
       }
       if (key === "s") {
         event.preventDefault();
