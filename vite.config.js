@@ -6,7 +6,7 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { nitro } from "nitro/vite";
 import viteReact from "@vitejs/plugin-react";
 
-export default defineConfig(({ command, mode }) => {
+export default defineConfig(({ mode }) => {
   const loadedEnv = loadEnv(mode, process.cwd(), "VITE_");
   const envDefine = {};
   for (const [key, value] of Object.entries(loadedEnv)) {
@@ -61,7 +61,7 @@ export default defineConfig(({ command, mode }) => {
       tanstackStart({
         server: { entry: "server" },
       }),
-      ...(command === "build" ? [nitro({ preset: "node-server" })] : []),
+      nitro(),
       viteReact(),
     ],
   };
