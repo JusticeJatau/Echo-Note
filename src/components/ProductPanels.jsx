@@ -25,7 +25,7 @@ import {
   Upload,
   Globe2,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useEcho } from "@/store/echo";
 import { useAuth } from "@/hooks/useAuth";
 import { syncNow } from "@/lib/sync";
