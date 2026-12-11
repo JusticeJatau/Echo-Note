@@ -23,7 +23,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon-2.png",
-        "backgroundColor": "#252522"
+        "backgroundColor": "#1E1C1A"
       },
       "edgeToEdgeEnabled": false,
       "package": "com.echo8v.echonotes",

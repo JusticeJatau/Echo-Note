@@ -409,7 +409,13 @@ function NotificationsPanel() {
   const unread = alerts.filter((alert) => !alert.read).length;
   const iconFor = { success: CheckCircle2, error: AlertCircle, info: Info };
   const colorFor = { success: "text-success", error: "text-destructive", info: "text-info" };
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const when = (iso) => {
+    if (!mounted) return "";
     const minutes = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
     if (minutes < 1) return "Just now";
     if (minutes < 60) return `${minutes}m ago`;
