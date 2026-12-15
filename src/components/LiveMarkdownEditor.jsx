@@ -10,12 +10,12 @@ import { resolveTheme, usePreferences } from "@/store/preferences";
 const hidden = Decoration.replace({});
 const syntax = Decoration.mark({ class: "cm-md-syntax" });
 
-function addInline(ranges, line, pattern, className, markerSize = 2) {
+function addInline(ranges, line, pattern, className, markerSize = 2, closingMarkerSize = markerSize) {
   for (const match of line.text.matchAll(pattern)) {
     const start = line.from + match.index;
     const end = start + match[0].length;
     const contentStart = start + markerSize;
-    const contentEnd = end - markerSize;
+    const contentEnd = end - closingMarkerSize;
     if (contentEnd <= contentStart) continue;
     ranges.push([contentStart, contentEnd, Decoration.mark({ class: className })]);
     ranges.push([start, contentStart, hidden], [contentEnd, end, hidden]);
@@ -66,16 +66,10 @@ function buildDecorations(view) {
       const markerEnd = line.from + heading[0].length;
       ranges.push([
         line.from,
-        markerEnd,
-        active ? syntax : hidden,
+        line.from,
+        Decoration.line({ class: `cm-md-heading-line cm-md-h${level}` }),
       ]);
-      if (markerEnd < line.to) {
-        ranges.push([
-          markerEnd,
-          line.to,
-          Decoration.mark({ class: `cm-md-heading cm-md-h${level}` }),
-        ]);
-      }
+      ranges.push([line.from, markerEnd, active ? syntax : hidden]);
     }
 
     if (!active) {
@@ -149,7 +143,7 @@ const editorTheme = EditorView.theme({
   ".cm-gutters": { display: "none" },
   ".cm-activeLine": { background: "transparent" },
   ".cm-md-syntax": { color: "var(--color-brown)", opacity: ".85" },
-  ".cm-md-heading": { color: "var(--color-foreground)", fontWeight: "700", lineHeight: "1.35", textDecoration: "none" },
+  ".cm-md-heading-line": { color: "var(--color-foreground)", fontWeight: "700", lineHeight: "1.35", textDecoration: "none" },
   ".cm-md-h1": { fontSize: "1.95rem" },
   ".cm-md-h2": { fontSize: "1.55rem" },
   ".cm-md-h3": { fontSize: "1.28rem" },
