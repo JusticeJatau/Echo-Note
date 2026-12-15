@@ -131,9 +131,9 @@ export function NoteEditor({ note, mobileVisible = false, onMobileBack }) {
       : lastLine.to;
     const selected = view.state.sliceDoc(firstLine.from, end);
     const formatted = selected
-      .split("\\n")
-      .map((line) => `${prefix}${line.replace(/^#{1,6}\\s+/, "")}`)
-      .join("\\n");
+      .split("\n")
+      .map((line) => `${prefix}${line.replace(/^#{1,6}\s+/, "")}`)
+      .join("\n");
     view.dispatch({
       changes: { from: firstLine.from, to: end, insert: formatted },
       selection: { anchor: firstLine.from + formatted.length },
