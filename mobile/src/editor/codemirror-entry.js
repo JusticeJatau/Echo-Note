@@ -6,12 +6,12 @@ import { Decoration, EditorView, ViewPlugin, WidgetType, keymap, scrollPastEnd }
 const hidden = Decoration.replace({});
 const syntax = Decoration.mark({ class: "cm-md-syntax" });
 
-function addInline(ranges, line, pattern, className, markerSize = 2) {
+function addInline(ranges, line, pattern, className, markerSize = 2, closingMarkerSize = markerSize) {
   for (const match of line.text.matchAll(pattern)) {
     const start = line.from + match.index;
     const end = start + match[0].length;
     const contentStart = start + markerSize;
-    const contentEnd = end - markerSize;
+    const contentEnd = end - closingMarkerSize;
     if (contentEnd <= contentStart) continue;
     ranges.push([contentStart, contentEnd, Decoration.mark({ class: className })]);
     ranges.push([start, contentStart, hidden], [contentEnd, end, hidden]);
@@ -63,13 +63,14 @@ function buildDecorations(view) {
     const heading = line.text.match(/^(#{1,6})\s+/);
     if (heading) {
       const markerEnd = line.from + heading[0].length;
+      ranges.push([line.from, line.from, Decoration.line({ class: `cm-md-heading-line cm-md-h${heading[1].length}` })]);
       ranges.push([line.from, markerEnd, active ? syntax : hidden]);
-      if (markerEnd < line.to) ranges.push([markerEnd, line.to, Decoration.mark({ class: `cm-md-heading cm-md-h${heading[1].length}` })]);
     }
     if (!active) {
       addInline(ranges, line, /\*\*(.+?)\*\*/g, "cm-md-strong");
       addInline(ranges, line, /(?<!\*)\*([^*\n]+)\*(?!\*)/g, "cm-md-em", 1);
       addInline(ranges, line, /~~(.+?)~~/g, "cm-md-strike");
+      addInline(ranges, line, /<u>(.+?)<\\/u>/g, "cm-md-underline", 3, 4);
       addInline(ranges, line, /`([^`]+?)`/g, "cm-md-code", 1);
       addInline(ranges, line, /\[\[(.+?)\]\]/g, "cm-md-note-link");
       addLinks(ranges, line);
@@ -117,9 +118,9 @@ window.EchoNotesEditor = {
       ".cm-content": { padding: "8px 16px 180px", caretColor: c.primary, minHeight: "100%" },
       ".cm-line": { padding: "1px 0" }, ".cm-focused": { outline: "none" }, ".cm-cursor": { borderLeftColor: c.primary, borderLeftWidth: "2px" },
       ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": { background: `${c.primary}45` }, ".cm-gutters": { display: "none" }, ".cm-activeLine": { background: "transparent" },
-      ".cm-md-syntax": { color: accent, opacity: ".85" }, ".cm-md-heading": { color: c.text, fontWeight: "750", lineHeight: "1.35" },
+      ".cm-md-syntax": { color: accent, opacity: ".85" }, ".cm-md-heading-line": { color: c.text, fontWeight: "750", lineHeight: "1.35", textDecoration: "none" },
       ".cm-md-h1": { fontSize: "2em" }, ".cm-md-h2": { fontSize: "1.6em" }, ".cm-md-h3": { fontSize: "1.3em" }, ".cm-md-h4, .cm-md-h5, .cm-md-h6": { fontSize: "1.08em" },
-      ".cm-md-strong": { fontWeight: "750" }, ".cm-md-em": { fontStyle: "italic" }, ".cm-md-strike": { textDecoration: "line-through", color: c.muted },
+      ".cm-md-strong": { fontWeight: "750" }, ".cm-md-em": { fontStyle: "italic" }, ".cm-md-strike": { textDecoration: "line-through", color: c.muted }, ".cm-md-underline": { textDecoration: "underline", textDecorationThickness: "2px", textUnderlineOffset: "3px" },
       ".cm-md-code": { fontFamily: "monospace", background: c.raised, color: accent, borderRadius: "5px", padding: "2px 5px" },
       ".cm-md-code-block-line": { background: c.raised, paddingLeft: "14px", paddingRight: "14px" }, ".cm-md-code-fence-open": { borderRadius: "8px 8px 0 0", marginTop: "8px" }, ".cm-md-code-fence-close": { borderRadius: "0 0 8px 8px", marginBottom: "8px" },
       ".cm-md-code-block-text": { fontFamily: "monospace", color: c.text }, ".cm-md-note-link": { color: c.info || accent, textDecoration: "underline", textUnderlineOffset: "3px" },
