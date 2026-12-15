@@ -37,9 +37,9 @@ import { normalizeTags, noteLinks } from "@/lib/noteTools";
 import { useNavigate } from "@tanstack/react-router";
 
 const tools = [
-  { icon: Heading1, label: "Heading 1", insert: "# " },
-  { icon: Heading2, label: "Heading 2", insert: "## " },
-  { icon: Heading3, label: "Heading 3", insert: "### " },
+  { icon: Heading1, label: "Heading 1", heading: 1 },
+  { icon: Heading2, label: "Heading 2", heading: 2 },
+  { icon: Heading3, label: "Heading 3", heading: 3 },
   { icon: Bold, label: "Bold", insert: "**bold**" },
   { icon: Italic, label: "Italic", insert: "*italic*" },
   { icon: UnderlineIcon, label: "Underline", insert: "<u>text</u>" },
@@ -115,6 +115,28 @@ export function NoteEditor({ note, mobileVisible = false, onMobileBack }) {
     view.dispatch({
       changes: { from, to, insert: snippet },
       selection: { anchor: from + snippet.length },
+      scrollIntoView: true,
+    });
+    view.focus();
+  };
+
+  const prefixLines = (prefix) => {
+    const view = editorRef.current;
+    if (!view) return;
+    const { from, to } = view.state.selection.main;
+    const firstLine = view.state.doc.lineAt(from);
+    const lastLine = view.state.doc.lineAt(to);
+    const end = to > from && to === lastLine.from
+      ? view.state.doc.lineAt(to - 1).to
+      : lastLine.to;
+    const selected = view.state.sliceDoc(firstLine.from, end);
+    const formatted = selected
+      .split("\\n")
+      .map((line) => `${prefix}${line.replace(/^#{1,6}\\s+/, "")}`)
+      .join("\\n");
+    view.dispatch({
+      changes: { from: firstLine.from, to: end, insert: formatted },
+      selection: { anchor: firstLine.from + formatted.length },
       scrollIntoView: true,
     });
     view.focus();
@@ -364,7 +386,7 @@ export function NoteEditor({ note, mobileVisible = false, onMobileBack }) {
             type="button"
             title={tool.label}
             aria-label={tool.label}
-            onClick={() => insert(tool.insert)}
+            onClick={() => (tool.heading ? prefixLines(`${"#".repeat(tool.heading)} `) : insert(tool.insert))}
             disabled={readOnly}
             className={cn(
               "flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35 md:size-8",
