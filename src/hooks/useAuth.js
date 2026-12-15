@@ -24,13 +24,14 @@ function rememberUser(session) {
   }
 }
 
-function readOfflineUserId() {
-  return typeof navigator !== "undefined" && !navigator.onLine ? readLastUserId() : null;
+function isOffline() {
+  return typeof navigator !== "undefined" && !navigator.onLine;
 }
 
 export function useAuth() {
   const [session, setSession] = useState(null);
-  const [offlineUserId, setOfflineUserId] = useState(null);
+  const [offlineAtStart] = useState(isOffline);
+  const [offlineUserId, setOfflineUserId] = useState(() => isOffline() ? readLastUserId() : null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -38,18 +39,27 @@ export function useAuth() {
     let authResolved = false;
     let timeoutId;
 
-    const applySession = (nextSession) => {
+    const applySession = (nextSession, preserveOfflineIdentity = false) => {
       if (!active) return;
       setSession(nextSession ?? null);
-      rememberUser(nextSession);
-      setOfflineUserId(null);
+
+      if (nextSession?.user?.id) {
+        rememberUser(nextSession);
+        setOfflineUserId(null);
+      } else if (preserveOfflineIdentity && isOffline()) {
+        setOfflineUserId(readLastUserId());
+      } else {
+        rememberUser(null);
+        setOfflineUserId(null);
+      }
+
       setLoading(false);
     };
 
     const applyOfflineFallback = () => {
       if (!active) return;
       setSession(null);
-      setOfflineUserId(readOfflineUserId());
+      setOfflineUserId(isOffline() ? readLastUserId() : null);
       setLoading(false);
     };
 
@@ -70,8 +80,7 @@ export function useAuth() {
       }
     });
 
-    // Let the local workspace open even if auth storage is slow or unavailable.
-    // A cached account identity is only used as a local-data key while offline.
+    // Keep auth storage from blocking startup. The workspace itself is local.
     timeoutId = window.setTimeout(() => {
       if (!authResolved) applyOfflineFallback();
     }, 750);
@@ -82,7 +91,7 @@ export function useAuth() {
         if (error) throw error;
         authResolved = true;
         window.clearTimeout(timeoutId);
-        applySession(data.session);
+        applySession(data.session, !data.session && isOffline());
       })
       .catch(() => {
         if (!active || authResolved) return;
@@ -99,5 +108,5 @@ export function useAuth() {
   }, []);
 
   const user = session?.user ?? null;
-  return { session, user, loading, offlineUserId, signedIn: !!user };
+  return { session, user, loading, offlineAtStart, offlineUserId, signedIn: !!user };
 }
