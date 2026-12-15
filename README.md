@@ -98,7 +98,6 @@ For a basic web offline check:
 - `public/` — web app static assets and PWA files.
 - `supabase/` — database migrations and backend configuration.
 - `mobile/` — Expo React Native application.
-- `desktop-bridge/` — Windows companion utility, when included in the checkout.
 
 ## Deployment notes
 
