@@ -27,7 +27,7 @@ export const Route = createFileRoute("/app")({
 });
 
 function AppLayout() {
-  const { user, loading, offlineUserId } = useAuth();
+  const { user, loading, offlineAtStart, offlineUserId } = useAuth();
   const setSyncState = useEcho((s) => s.setSyncState);
   const hydrateLocal = useEcho((s) => s.hydrateLocal);
   const hydrated = useEcho((s) => s.hydrated);
@@ -36,7 +36,7 @@ function AppLayout() {
   const [claimError, setClaimError] = useState("");
 
   useEffect(() => {
-    if (loading) return;
+    if (loading && !offlineAtStart) return;
     let cancelled = false;
     const accountId = user?.id ?? offlineUserId;
     const ownerId = accountId ? `user:${accountId}` : "guest";
@@ -57,7 +57,7 @@ function AppLayout() {
     });
 
     return () => { cancelled = true; };
-  }, [loading, user?.id, offlineUserId, hydrateLocal, setSyncState]);
+  }, [loading, offlineAtStart, user?.id, offlineUserId, hydrateLocal, setSyncState]);
 
   useEffect(() => {
     if (loading || !user || !hydrated || guestData) return;
@@ -100,7 +100,7 @@ function AppLayout() {
     if (user) void syncNow(user.id);
   }
 
-  if (loading || !hydrated) {
+  if ((loading && !offlineAtStart) || !hydrated) {
     return (
       <div className="flex h-dvh items-center justify-center bg-background text-foreground">
         <div className="text-center">
