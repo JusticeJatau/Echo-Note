@@ -47,7 +47,8 @@ function printableMarkdown(content = "") {
     .replace(/~~(.+?)~~/g, "<del>$1</del>")
     .replace(/`(.+?)`/g, "<code>$1</code>")
     .replace(/\[\[(.+?)\]\]/g, "<span class=\"note-link\">$1</span>")
-    .replace(/\*(.+?)\*/g, "<em>$1</em>");
+    .replace(/\*(.+?)\*/g, "<em>$1</em>")
+    .replace(/&lt;u&gt;([\s\S]+?)&lt;\/u&gt;/g, "<u>$1</u>");
   let inCode = false;
   return content.split("\n").map((line) => {
     if (line.startsWith("```")) { inCode = !inCode; return inCode ? "<pre><code>" : "</code></pre>"; }
