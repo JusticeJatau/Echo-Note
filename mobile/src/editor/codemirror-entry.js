@@ -70,7 +70,7 @@ function buildDecorations(view) {
       addInline(ranges, line, /\*\*(.+?)\*\*/g, "cm-md-strong");
       addInline(ranges, line, /(?<!\*)\*([^*\n]+)\*(?!\*)/g, "cm-md-em", 1);
       addInline(ranges, line, /~~(.+?)~~/g, "cm-md-strike");
-      addInline(ranges, line, /<u>(.+?)<\\/u>/g, "cm-md-underline", 3, 4);
+      addInline(ranges, line, /<u>(.+?)<\/u>/g, "cm-md-underline", 3, 4);
       addInline(ranges, line, /`([^`]+?)`/g, "cm-md-code", 1);
       addInline(ranges, line, /\[\[(.+?)\]\]/g, "cm-md-note-link");
       addLinks(ranges, line);
