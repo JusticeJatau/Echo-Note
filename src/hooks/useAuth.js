@@ -24,6 +24,10 @@ function rememberUser(session) {
   }
 }
 
+function readOfflineUserId() {
+  return typeof navigator !== "undefined" && !navigator.onLine ? readLastUserId() : null;
+}
+
 export function useAuth() {
   const [session, setSession] = useState(null);
   const [offlineUserId, setOfflineUserId] = useState(null);
@@ -31,21 +35,21 @@ export function useAuth() {
 
   useEffect(() => {
     let active = true;
-    let settled = false;
+    let authResolved = false;
+    let timeoutId;
 
-    const finishLoading = (nextSession, { preserveOfflineIdentity = false } = {}) => {
+    const applySession = (nextSession) => {
       if (!active) return;
       setSession(nextSession ?? null);
+      rememberUser(nextSession);
+      setOfflineUserId(null);
+      setLoading(false);
+    };
 
-      if (nextSession?.user?.id) {
-        rememberUser(nextSession);
-        setOfflineUserId(null);
-      } else if (preserveOfflineIdentity && typeof navigator !== "undefined" && !navigator.onLine) {
-        setOfflineUserId(readLastUserId());
-      } else {
-        setOfflineUserId(null);
-      }
-
+    const applyOfflineFallback = () => {
+      if (!active) return;
+      setSession(null);
+      setOfflineUserId(readOfflineUserId());
       setLoading(false);
     };
 
@@ -53,46 +57,38 @@ export function useAuth() {
       if (!active) return;
 
       if (nextSession?.user?.id) {
-        rememberUser(nextSession);
-        setSession(nextSession);
-        setOfflineUserId(null);
-        setLoading(false);
+        authResolved = true;
+        window.clearTimeout(timeoutId);
+        applySession(nextSession);
       } else if (event === "SIGNED_OUT") {
-        rememberUser(null);
-        setSession(null);
-        setOfflineUserId(null);
-        setLoading(false);
+        authResolved = true;
+        window.clearTimeout(timeoutId);
+        applySession(null);
       } else if (event !== "INITIAL_SESSION") {
         setSession(nextSession ?? null);
         setLoading(false);
       }
     });
 
-    // Do not let a stalled auth-storage read keep the local workspace behind
-    // the loading screen. The cached identity is only used while offline.
-    const timeoutId = window.setTimeout(() => {
-      if (settled) return;
-      settled = true;
-      finishLoading(null, { preserveOfflineIdentity: true });
+    // Let the local workspace open even if auth storage is slow or unavailable.
+    // A cached account identity is only used as a local-data key while offline.
+    timeoutId = window.setTimeout(() => {
+      if (!authResolved) applyOfflineFallback();
     }, 750);
 
     supabase.auth.getSession()
       .then(({ data, error }) => {
-        if (!active) return;
+        if (!active || authResolved) return;
         if (error) throw error;
-        if (settled) {
-          finishLoading(data.session);
-          return;
-        }
-        settled = true;
+        authResolved = true;
         window.clearTimeout(timeoutId);
-        finishLoading(data.session);
+        applySession(data.session);
       })
       .catch(() => {
-        if (!active || settled) return;
-        settled = true;
+        if (!active || authResolved) return;
+        authResolved = true;
         window.clearTimeout(timeoutId);
-        finishLoading(null, { preserveOfflineIdentity: true });
+        applyOfflineFallback();
       });
 
     return () => {
