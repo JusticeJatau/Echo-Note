@@ -40,16 +40,16 @@ const tools = [
   { icon: Heading1, label: "Heading 1", heading: 1 },
   { icon: Heading2, label: "Heading 2", heading: 2 },
   { icon: Heading3, label: "Heading 3", heading: 3 },
-  { icon: Bold, label: "Bold", insert: "**bold**" },
-  { icon: Italic, label: "Italic", insert: "*italic*" },
-  { icon: UnderlineIcon, label: "Underline", insert: "<u>text</u>" },
-  { icon: Strikethrough, label: "Strikethrough", insert: "~~text~~" },
-  { icon: Link2, label: "Link", insert: "[label](url)" },
-  { icon: Quote, label: "Quote", insert: "> " },
+  { icon: Bold, label: "Bold", wrap: ["**", "**"], insert: "**bold**" },
+  { icon: Italic, label: "Italic", wrap: ["*", "*"], insert: "*italic*" },
+  { icon: UnderlineIcon, label: "Underline", wrap: ["<u>", "</u>"], insert: "<u>text</u>" },
+  { icon: Strikethrough, label: "Strikethrough", wrap: ["~~", "~~"], insert: "~~text~~" },
+  { icon: Link2, label: "Link", wrap: ["[", "](url)"], insert: "[label](url)" },
+  { icon: Quote, label: "Quote", prefix: "> ", insert: "> " },
   { icon: Code, label: "Code block", insert: "```js\n\n```" },
-  { icon: List, label: "Bullet list", insert: "- " },
-  { icon: ListOrdered, label: "Numbered list", insert: "1. " },
-  { icon: ListTodo, label: "Task", insert: "- [ ] " },
+  { icon: List, label: "Bullet list", prefix: "- ", insert: "- " },
+  { icon: ListOrdered, label: "Numbered list", prefix: "1. ", insert: "1. " },
+  { icon: ListTodo, label: "Task", prefix: "- [ ] ", insert: "- [ ] " },
   { icon: Minus, label: "Divider", insert: "\n---\n" },
 ];
 
@@ -140,6 +140,18 @@ export function NoteEditor({ note, mobileVisible = false, onMobileBack }) {
       scrollIntoView: true,
     });
     view.focus();
+  };
+
+  const applyTool = (tool) => {
+    if (tool.heading) return prefixLines(`${"#".repeat(tool.heading)} `);
+    if (tool.prefix) return prefixLines(tool.prefix);
+    if (tool.wrap) {
+      const view = editorRef.current;
+      if (!view) return;
+      const { from, to } = view.state.selection.main;
+      if (from !== to) return wrapSelection(tool.wrap[0], tool.wrap[1]);
+    }
+    return insert(tool.insert);
   };
 
   const wrapSelection = (before, after = before) => {
@@ -386,7 +398,7 @@ export function NoteEditor({ note, mobileVisible = false, onMobileBack }) {
             type="button"
             title={tool.label}
             aria-label={tool.label}
-            onClick={() => (tool.heading ? prefixLines(`${"#".repeat(tool.heading)} `) : insert(tool.insert))}
+            onClick={() => applyTool(tool)}
             disabled={readOnly}
             className={cn(
               "flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35 md:size-8",
