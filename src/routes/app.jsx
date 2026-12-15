@@ -27,7 +27,7 @@ export const Route = createFileRoute("/app")({
 });
 
 function AppLayout() {
-  const { user, loading } = useAuth();
+  const { user, loading, offlineAtStart, offlineUserId } = useAuth();
   const setSyncState = useEcho((s) => s.setSyncState);
   const hydrateLocal = useEcho((s) => s.hydrateLocal);
   const hydrated = useEcho((s) => s.hydrated);
@@ -36,9 +36,11 @@ function AppLayout() {
   const [claimError, setClaimError] = useState("");
 
   useEffect(() => {
-    if (loading) return;
+    if (loading && !offlineAtStart) return;
     let cancelled = false;
-    const ownerId = user ? `user:${user.id}` : "guest";
+    const accountId = user?.id ?? offlineUserId;
+    const ownerId = accountId ? `user:${accountId}` : "guest";
+
     void hydrateLocal(ownerId).then((ready) => {
       if (!ready || cancelled) return;
       if (user) {
@@ -47,11 +49,15 @@ function AppLayout() {
           if (summary.hasData) setGuestData(summary);
           else void syncNow(user.id);
         });
+      } else {
+        // A cached account workspace can be opened offline without starting
+        // authentication or cloud requests before local data is available.
+        setSyncState("offline");
       }
-      else setSyncState("offline");
     });
+
     return () => { cancelled = true; };
-  }, [loading, user?.id, hydrateLocal, setSyncState]);
+  }, [loading, offlineAtStart, user?.id, offlineUserId, hydrateLocal, setSyncState]);
 
   useEffect(() => {
     if (loading || !user || !hydrated || guestData) return;
@@ -94,7 +100,7 @@ function AppLayout() {
     if (user) void syncNow(user.id);
   }
 
-  if (loading || !hydrated) {
+  if ((loading && !offlineAtStart) || !hydrated) {
     return (
       <div className="flex h-dvh items-center justify-center bg-background text-foreground">
         <div className="text-center">
